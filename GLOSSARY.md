@@ -1,0 +1,87 @@
+# openframe
+
+A portfolio website whose text and media are fully controlled by the Designer, while only the Developer changes code.
+
+## People
+
+**Designer**:
+The person whose work the site presents and who edits all of its text and media.
+_Avoid_: Editor, author, admin, client
+
+**Developer**:
+The person who writes and changes the site's code, schemas and layout.
+_Avoid_: Admin, maintainer
+
+## Portfolio
+
+**Discipline**:
+A field of practice the Designer works in, used to group Projects. A Project belongs to one or more Disciplines.
+_Avoid_: Category, tag, area
+
+**Project**:
+A single piece of work presented on the site, with a title, date, credits and type.
+_Avoid_: Work, piece, case study, Projecte
+
+**Visual Media**:
+An image or video belonging to a Project.
+_Avoid_: Asset, gallery item, file
+
+**Caption**:
+The descriptive information attached to a Visual Media, Slideshow or Book: title, description, credits, date, location and links.
+_Avoid_: Metadata, label, legend
+
+**Manifesto**:
+A Project's written statement, optionally accompanied by an image.
+_Avoid_: Manifest, statement, description
+
+**Slideshow**:
+An ordered sequence of images belonging to a Project, viewed one at a time.
+_Avoid_: Carousel, gallery
+
+**Book**:
+A Project's publication, supplied as a PDF and presented as pages you can flip.
+_Avoid_: Llibre, album, PDF, flipbook
+
+**Reference**:
+An external source a Project draws on, with a description and links.
+_Avoid_: Citation, source, inspiration
+
+## CV
+
+**CV**:
+The Designer's professional profile: Bio, portrait Image, Jobs, Education and Contact.
+_Avoid_: Resume, about page
+
+**Bio**:
+The Designer's short biographical text within the CV.
+_Avoid_: About, intro
+
+**Job**:
+A position the Designer has held: company, location, period and bullet points.
+_Avoid_: Experience, position, Feina
+
+**Education**:
+A qualification the Designer holds: title, institution and period.
+_Avoid_: Studies, degree
+
+**Contact**:
+The Designer's public contact channels: Instagram, LinkedIn and email.
+_Avoid_: Socials, links
+
+## Media
+
+**Studio**:
+The editing interface where the Designer manages all content.
+_Avoid_: Admin, backend, dashboard, CMS
+
+**Master**:
+The original video file the Designer uploads, before it is prepared for the web. Masters are not kept.
+_Avoid_: Original, source file, raw
+
+**Rendition**:
+A web-ready version of a video produced from its Master, at a given resolution.
+_Avoid_: Variant, transcode, encoding
+
+**Poster**:
+The still frame shown for a video before it plays.
+_Avoid_: Thumbnail, cover
