@@ -126,7 +126,7 @@
         <mxCell id="contact-2" parent="contact" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;rotatable=0;html=1;" value="email" vertex="1">
           <mxGeometry height="26" width="190" y="82" as="geometry" />
         </mxCell>
-        <mxCell id="e-discipline-project" edge="1" parent="1" source="discipline" style="edgeStyle=entityRelationEdgeStyle;html=1;endFill=0;startFill=0;strokeColor=#333333;endSize=10;startSize=10;startArrow=ERmandOne;endArrow=ERmany;" target="project">
+        <mxCell id="e-discipline-project" edge="1" parent="1" source="discipline" style="edgeStyle=entityRelationEdgeStyle;html=1;endFill=0;startFill=0;strokeColor=#333333;endSize=10;startSize=10;startArrow=ERoneToMany;endArrow=ERmany;" target="project">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="e-project-visualMedia" edge="1" parent="1" source="project" style="edgeStyle=entityRelationEdgeStyle;html=1;endFill=0;startFill=0;strokeColor=#333333;endSize=10;startSize=10;startArrow=ERmandOne;endArrow=ERmany;" target="visualMedia">
