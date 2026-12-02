@@ -31,7 +31,7 @@ The descriptive information attached to a Visual Media, Slideshow or Book: title
 _Avoid_: Metadata, label, legend
 
 **Manifesto**:
-A Project's written statement, optionally accompanied by an image.
+A Project's statement, made of text, an image, or both. At least one is required.
 _Avoid_: Manifest, statement, description
 
 **Slideshow**:
