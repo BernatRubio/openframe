@@ -88,22 +88,25 @@
           <mxGeometry height="56" width="190" x="620" y="710" as="geometry" />
         </mxCell>
         <mxCell id="job" parent="1" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;rounded=0;" value="Job" vertex="1">
-          <mxGeometry height="134" width="190" x="620" y="800" as="geometry" />
+          <mxGeometry height="160" width="190" x="620" y="800" as="geometry" />
         </mxCell>
-        <mxCell id="job-0" parent="job" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;rotatable=0;html=1;" value="company" vertex="1">
+        <mxCell id="job-title" parent="job" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;rotatable=0;html=1;" value="title" vertex="1">
           <mxGeometry height="26" width="190" y="30" as="geometry" />
         </mxCell>
-        <mxCell id="job-1" parent="job" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;rotatable=0;html=1;" value="location" vertex="1">
+        <mxCell id="job-0" parent="job" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;rotatable=0;html=1;" value="company" vertex="1">
           <mxGeometry height="26" width="190" y="56" as="geometry" />
         </mxCell>
-        <mxCell id="job-2" parent="job" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;rotatable=0;html=1;" value="period" vertex="1">
+        <mxCell id="job-1" parent="job" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;rotatable=0;html=1;" value="location" vertex="1">
           <mxGeometry height="26" width="190" y="82" as="geometry" />
         </mxCell>
-        <mxCell id="job-3" parent="job" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;rotatable=0;html=1;" value="bullets" vertex="1">
+        <mxCell id="job-2" parent="job" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;rotatable=0;html=1;" value="period" vertex="1">
           <mxGeometry height="26" width="190" y="108" as="geometry" />
         </mxCell>
+        <mxCell id="job-3" parent="job" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;rotatable=0;html=1;" value="bullets" vertex="1">
+          <mxGeometry height="26" width="190" y="134" as="geometry" />
+        </mxCell>
         <mxCell id="education" parent="1" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;rounded=0;" value="Education" vertex="1">
-          <mxGeometry height="108" width="190" x="620" y="960" as="geometry" />
+          <mxGeometry height="108" width="190" x="620" y="986" as="geometry" />
         </mxCell>
         <mxCell id="education-0" parent="education" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;rotatable=0;html=1;" value="title" vertex="1">
           <mxGeometry height="26" width="190" y="30" as="geometry" />
@@ -115,7 +118,7 @@
           <mxGeometry height="26" width="190" y="82" as="geometry" />
         </mxCell>
         <mxCell id="contact" parent="1" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;rounded=0;" value="Contact" vertex="1">
-          <mxGeometry height="108" width="190" x="620" y="1090" as="geometry" />
+          <mxGeometry height="108" width="190" x="620" y="1116" as="geometry" />
         </mxCell>
         <mxCell id="contact-0" parent="contact" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;rotatable=0;html=1;" value="instagram" vertex="1">
           <mxGeometry height="26" width="190" y="30" as="geometry" />

@@ -19,7 +19,7 @@ A field of practice the Designer works in, used to group Projects. A Project bel
 _Avoid_: Category, tag, area
 
 **Project**:
-A single piece of work presented on the site, with a title, date, credits and type.
+A single piece of work presented on the site, with a title, year, credits and type.
 _Avoid_: Work, piece, case study, Projecte
 
 **Visual Media**:
@@ -27,7 +27,7 @@ An image or video belonging to a Project.
 _Avoid_: Asset, gallery item, file
 
 **Caption**:
-The descriptive information attached to a Visual Media, Slideshow or Book: title, description, credits, date, location and links.
+The descriptive information attached to a Visual Media, Slideshow or Book: title, description, credits, year, location and links.
 _Avoid_: Metadata, label, legend
 
 **Manifesto**:
@@ -57,7 +57,7 @@ The Designer's short biographical text within the CV.
 _Avoid_: About, intro
 
 **Job**:
-A position the Designer has held: company, location, period and bullet points.
+A position the Designer has held: title, company, location, period and bullet points.
 _Avoid_: Experience, position, Feina
 
 **Education**:
