@@ -1,0 +1,10 @@
+{
+  "name": "openframe",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.21.0",
+  "scripts": {
+    "studio": "pnpm --filter studio dev",
+    "check": "pnpm --filter studio check"
+  }
+}
