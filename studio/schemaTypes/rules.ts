@@ -1,0 +1,65 @@
+// Content rules that Sanity's built-in validators can't express.
+// Each returns a message for the Designer, or undefined when the value is fine.
+
+export type CaptionValue = {
+  title?: string
+  description?: string
+  credits?: unknown[]
+  year?: number
+  location?: string
+  links?: unknown[]
+}
+
+type AssetValue = {asset?: {_ref?: string}}
+
+const filled = (text: string | undefined) => Boolean(text?.trim())
+
+export function hasCaptionContent(caption: CaptionValue | undefined): boolean {
+  if (!caption) return false
+  return (
+    filled(caption.title) ||
+    filled(caption.description) ||
+    filled(caption.location) ||
+    caption.year !== undefined ||
+    (caption.credits?.length ?? 0) > 0 ||
+    (caption.links?.length ?? 0) > 0
+  )
+}
+
+export function periodProblem(period: {start?: number; end?: number} | undefined) {
+  if (period?.start === undefined || period.end === undefined) return undefined
+  return period.end < period.start ? "The end year can't be before the start year." : undefined
+}
+
+// A Slideshow or Book is optional. Leaving it empty means the Project has none.
+// It's only a problem when there's a Caption but nothing to show.
+
+export type SlideshowValue = {images?: AssetValue[]; caption?: CaptionValue}
+export type BookValue = {pdf?: AssetValue; caption?: CaptionValue}
+
+export function slideshowProblem(slideshow: SlideshowValue | undefined) {
+  const hasImages = (slideshow?.images?.length ?? 0) > 0
+  return !hasImages && hasCaptionContent(slideshow?.caption)
+    ? 'Add at least one image, or clear the caption to leave this Project without a slideshow.'
+    : undefined
+}
+
+export function bookProblem(book: BookValue | undefined) {
+  return !book?.pdf?.asset && hasCaptionContent(book?.caption)
+    ? 'Upload the PDF, or clear the caption to leave this Project without a book.'
+    : undefined
+}
+
+export type VideoStatus = 'uploading' | 'processing' | 'ready' | 'failed'
+
+export function videoProblem(video: {status?: VideoStatus} | undefined) {
+  return video?.status === 'ready'
+    ? undefined
+    : "This video isn't ready yet, so it won't appear on the site."
+}
+
+export function projectTypeProblem(value: string | undefined, allowed: readonly string[]) {
+  return value !== undefined && !allowed.includes(value)
+    ? `"${value}" is no longer a Project type. Pick one from the list.`
+    : undefined
+}
