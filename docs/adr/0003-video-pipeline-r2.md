@@ -26,8 +26,9 @@ The `video` object is the record of truth. The custom input shows its `status` (
 ## Consequences
 
 - Masters are not kept. The Designer keeps originals on their own disk, and re-encoding means uploading again.
-- R2 has free egress and a free allowance of 10 GB-month storage, 1M Class A and 10M Class B operations (beyond that $0.015/GB-month, $4.50/M and $0.36/M; checked 2026-12-01). About 30 MB of Renditions per video means roughly 300 videos fit in the free tier. Enabling R2 requires a payment method on the account.
+- R2 has free egress and a free allowance of 10 GB-month storage, 1M Class A and 10M Class B operations (beyond that $0.015/GB-month, $4.50/M and $0.36/M; checked 2026-12-01). About 30 MB of Renditions per video means roughly 300 videos fit in the free tier. Enabling R2 requires a payment method on the account. R2 lives on the Designer's Cloudflare account, the same owner as the Sanity project, so the payment method is theirs.
 - GitHub Actions minutes are free for public repos and capped per month for private ones. One encode takes about 1–2 minutes.
 - A video takes a few minutes to become `ready` after upload.
 - Removing or replacing a video leaves orphaned R2 prefixes. A periodic cleanup job deletes prefixes that no document references.
-- Cloudflare Media Transformations could replace the ffmpeg step if its input-size and duration limits fit. Check before building the Action.
+- Masters must be under 5 GiB, the most a single presigned PUT to R2 allows. The Designer confirmed theirs will be. The Studio input must refuse larger files before uploading, because a presigned URL can't enforce a size. If that ever changes, the upload needs R2 multipart instead.
+- Cloudflare Media Transformations can't replace the ffmpeg step. Its input is limited to 100 MB and must be an H.264 MP4, so ProRes Masters don't qualify (checked 2026-12-02, see `docs/research/cloudflare-video-pipeline.md`).
