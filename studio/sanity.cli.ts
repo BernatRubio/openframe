@@ -5,4 +5,6 @@ export default defineCliConfig({
   api: {projectId, dataset},
   // Deployed to https://openframe.sanity.studio (ADR-0002). If the name is taken, `sanity deploy` asks for another.
   studioHost: 'openframe',
+  // Assigned by the first `sanity deploy`. Not a secret; without it every deploy asks for it.
+  deployment: {appId: 'mnj2t858otf7bjctt42amqyy'},
 })
