@@ -41,11 +41,17 @@ It could still make Posters or smaller sizes *from a Rendition* the Action has a
 
 R2 lives on the **Designer's Cloudflare account**, the same owner as the Sanity project (decided 2026-12-02).
 
-| # | Step | Who |
-|---|------|-----|
-| 1 | Create a Cloudflare account, enable R2 in the dashboard (adds a payment method), and invite the Developer as a member with R2 and Workers access | Designer |
-| 2 | Create the bucket and add the CORS rule | Developer |
-| 3 | Build the Worker, the Action and the upload part of `studio/components/VideoInput.tsx` (including the 5 GiB check) | Developer |
+| # | Step | Who | Status |
+|---|------|-----|--------|
+| 1 | Create a Cloudflare account, enable R2 in the dashboard (adds a payment method), and invite the Developer as a member with R2 and Workers access | Designer | Done 2026-12-03 |
+| 2 | Create the bucket and add the CORS rule | Developer | Bucket done 2026-12-03, CORS rule not yet |
+| 3 | Build the Worker, the Action and the upload part of `studio/components/VideoInput.tsx` (including the 5 GiB check) | Developer | |
+
+### What setting up showed (2026-12-03)
+
+- **The Sanity Free plan offers an Editor API token.** The Action's token `github-actions-video` uses it, which answers the open question under Credentials above.
+- **The R2 tokens are Account API tokens**, so they belong to the Designer's account and keep working if the Developer's membership changes. They are listed in the README's Credentials section.
+- **Renditions are served from the bucket's `r2.dev` URL for now.** Cloudflare rate-limits `r2.dev` and doesn't cache it, and says it isn't meant for production. That's fine while the site is being built. Before launch, connect a custom domain to the bucket. That needs a domain the Designer owns, set up on Cloudflare. The URLs stored in `video.sources[]` and `poster` change with it, so decide before real videos are uploaded, or plan a migration.
 
 Until then the Studio already accepts videos without a file. The Designer can place them in a Project and write their Captions. The Studio warns that they won't appear on the site until they're `ready`.
 
