@@ -23,10 +23,12 @@ The Sanity project belongs to the Designer's account. The Developer is invited t
 pnpm install
 cp studio/.env.example studio/.env   # then fill in SANITY_STUDIO_PROJECT_ID
 pnpm studio                          # http://localhost:3333
-pnpm --filter studio deploy          # publishes the Studio to https://openframe.sanity.studio
+pnpm --filter studio run deploy      # publishes the Studio to https://openframe.sanity.studio
 ```
 
-Then the Designer works at `https://openframe.sanity.studio` (or whichever hostname `sanity deploy` ends up with).
+`run` is needed: without it pnpm runs its own built-in `deploy` command instead of the script.
+
+Then the Designer works at `https://openframe.sanity.studio`, logging in with their Sanity account.
 
 ## Setting up Cloudflare (for videos)
 
