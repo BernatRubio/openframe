@@ -3,7 +3,7 @@ import {DocumentIcon} from '@sanity/icons/Document'
 import {ImagesIcon} from '@sanity/icons/Images'
 import {TextIcon} from '@sanity/icons/Text'
 import {defineArrayMember, defineField, defineType} from 'sanity'
-import {altField, yearField} from '../fields'
+import {altField, placementFields, placementFieldset, placementSubtitle, yearField} from '../fields'
 import {PROJECT_TYPES} from '../projectTypes'
 import {projectTypeProblem} from '../rules'
 
@@ -79,10 +79,24 @@ export const project = defineType({
           type: 'image',
           title: 'Image',
           options: {hotspot: true},
-          fields: [altField, defineField({name: 'caption', title: 'Caption', type: 'caption'})],
+          fieldsets: [placementFieldset],
+          fields: [
+            altField,
+            ...placementFields,
+            defineField({name: 'caption', title: 'Caption', type: 'caption'}),
+          ],
           preview: {
-            select: {title: 'caption.title', media: 'asset'},
-            prepare: ({title, media}) => ({title: title || 'Image', media}),
+            select: {
+              title: 'caption.title',
+              media: 'asset',
+              showInGallery: 'showInGallery',
+              showOnHomepage: 'showOnHomepage',
+            },
+            prepare: ({title, media, showInGallery, showOnHomepage}) => ({
+              title: title || 'Image',
+              subtitle: placementSubtitle(showInGallery, showOnHomepage),
+              media,
+            }),
           },
         }),
         defineArrayMember({type: 'video'}),

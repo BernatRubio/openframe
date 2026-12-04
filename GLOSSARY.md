@@ -42,6 +42,14 @@ _Avoid_: Carousel, gallery
 A Project's publication, supplied as a PDF and presented as pages you can flip.
 _Avoid_: Llibre, album, PDF, flipbook
 
+**Gallery**:
+A page showing the Visual Media, Slideshows and Books from all Projects that the Designer chose to show there.
+_Avoid_: Archive, index, portfolio
+
+**Homepage**:
+The site's front page, showing the Visual Media, Slideshows and Books the Designer chose for it.
+_Avoid_: Landing page, home, front page
+
 **Reference**:
 An external source a Project draws on, with a description and links.
 _Avoid_: Citation, source, inspiration
@@ -57,15 +65,15 @@ The Designer's short biographical text within the CV.
 _Avoid_: About, intro
 
 **Job**:
-A position the Designer has held: title, company, location, period and bullet points.
+A position the Designer has held: title, company, location, period (from one month and year to another, or ongoing) and bullet points.
 _Avoid_: Experience, position, Feina
 
 **Education**:
-A qualification the Designer holds: title, institution and period.
+A qualification the Designer holds: title, institution and period (from one month and year to another, or ongoing).
 _Avoid_: Studies, degree
 
 **Contact**:
-The Designer's public contact channels: Instagram, LinkedIn and email.
+The Designer's public contact channels: one or more Instagram accounts, LinkedIn and email.
 _Avoid_: Socials, links
 
 ## Media

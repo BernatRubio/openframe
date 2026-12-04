@@ -26,9 +26,29 @@ export function hasCaptionContent(caption: CaptionValue | undefined): boolean {
   )
 }
 
-export function periodProblem(period: {start?: number; end?: number} | undefined) {
-  if (period?.start === undefined || period.end === undefined) return undefined
-  return period.end < period.start ? "The end year can't be before the start year." : undefined
+// A period's start and end are ISO dates, of which only the month and year count (ADR-0006).
+export type PeriodValue = {start?: string; end?: string}
+
+const yearMonth = (date: string) => date.slice(0, 7)
+
+export function periodProblem(period: PeriodValue | undefined) {
+  if (!period?.start || !period.end) return undefined
+  return yearMonth(period.end) < yearMonth(period.start)
+    ? "The end can't be before the start."
+    : undefined
+}
+
+const formatYearMonth = (date: string) =>
+  new Date(`${yearMonth(date)}-01T00:00:00Z`).toLocaleDateString('en', {
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  })
+
+/** "Mar 2023–present", for a preview subtitle. Undefined until the period has a start. */
+export function formatPeriod(period: PeriodValue | undefined) {
+  if (!period?.start) return undefined
+  return `${formatYearMonth(period.start)}–${period.end ? formatYearMonth(period.end) : 'present'}`
 }
 
 // A Slideshow or Book is optional. Leaving it empty means the Project has none.

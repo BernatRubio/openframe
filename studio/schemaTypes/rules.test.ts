@@ -1,6 +1,7 @@
 import {describe, expect, it} from 'vitest'
 import {
   bookProblem,
+  formatPeriod,
   hasCaptionContent,
   periodProblem,
   projectTypeProblem,
@@ -25,13 +26,29 @@ describe('hasCaptionContent', () => {
 
 describe('periodProblem', () => {
   it('accepts an ongoing period or one that ends after it starts', () => {
-    expect(periodProblem({start: 2020})).toBeUndefined()
-    expect(periodProblem({start: 2020, end: 2020})).toBeUndefined()
-    expect(periodProblem({start: 2020, end: 2023})).toBeUndefined()
+    expect(periodProblem({start: '2020-03-01'})).toBeUndefined()
+    expect(periodProblem({start: '2020-03-01', end: '2023-01-01'})).toBeUndefined()
   })
 
-  it('rejects an end before the start', () => {
-    expect(periodProblem({start: 2023, end: 2020})).toMatch(/before/)
+  it('ignores the day, so a period can start and end in the same month', () => {
+    expect(periodProblem({start: '2020-03-20', end: '2020-03-02'})).toBeUndefined()
+  })
+
+  it('rejects an end before the start, even within the same year', () => {
+    expect(periodProblem({start: '2023-01-01', end: '2020-06-01'})).toMatch(/before/)
+    expect(periodProblem({start: '2023-05-01', end: '2023-04-01'})).toMatch(/before/)
+  })
+})
+
+describe('formatPeriod', () => {
+  it('shows months and years, and "present" when ongoing', () => {
+    expect(formatPeriod({start: '2023-03-15'})).toBe('Mar 2023–present')
+    expect(formatPeriod({start: '2020-01-01', end: '2021-12-31'})).toBe('Jan 2020–Dec 2021')
+  })
+
+  it('is undefined until there is a start', () => {
+    expect(formatPeriod(undefined)).toBeUndefined()
+    expect(formatPeriod({end: '2021-12-01'})).toBeUndefined()
   })
 })
 

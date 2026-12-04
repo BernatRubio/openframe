@@ -2,25 +2,26 @@ import {CaseIcon} from '@sanity/icons/Case'
 import {EnvelopeIcon} from '@sanity/icons/Envelope'
 import {InsertAboveIcon} from '@sanity/icons/InsertAbove'
 import {defineArrayMember, defineField, defineType} from 'sanity'
-import {yearField} from '../fields'
-import {periodProblem} from '../rules'
+import {yearMonthField} from '../fields'
+import {formatPeriod, periodProblem, type PeriodValue} from '../rules'
 
-/** A span of years. No end year means it's ongoing. */
+/** From one month and year to another (ADR-0006). No end means it's ongoing. */
 export const period = defineType({
   name: 'period',
   title: 'Period',
   type: 'object',
   options: {columns: 2},
   fields: [
-    yearField({name: 'start', title: 'From', required: true}),
-    yearField({name: 'end', title: 'To', description: 'Leave empty if ongoing.'}),
+    yearMonthField({
+      name: 'start',
+      title: 'From',
+      description: 'Only the month and year are shown.',
+      required: true,
+    }),
+    yearMonthField({name: 'end', title: 'To', description: 'Leave empty if ongoing.'}),
   ],
-  validation: (rule) =>
-    rule.custom<{start?: number; end?: number}>((value) => periodProblem(value) ?? true),
+  validation: (rule) => rule.custom<PeriodValue>((value) => periodProblem(value) ?? true),
 })
-
-const periodSubtitle = (start?: number, end?: number) =>
-  start === undefined ? undefined : `${start}–${end ?? 'present'}`
 
 export const job = defineType({
   name: 'job',
@@ -60,12 +61,11 @@ export const job = defineType({
       title: 'title',
       company: 'company',
       location: 'location',
-      start: 'period.start',
-      end: 'period.end',
+      period: 'period',
     },
-    prepare: ({title, company, location, start, end}) => ({
+    prepare: ({title, company, location, period}) => ({
       title,
-      subtitle: [company, periodSubtitle(start, end), location].filter(Boolean).join(' · '),
+      subtitle: [company, formatPeriod(period), location].filter(Boolean).join(' · '),
     }),
   },
 })
@@ -96,10 +96,10 @@ export const education = defineType({
     }),
   ],
   preview: {
-    select: {title: 'title', institution: 'institution', start: 'period.start', end: 'period.end'},
-    prepare: ({title, institution, start, end}) => ({
+    select: {title: 'title', institution: 'institution', period: 'period'},
+    prepare: ({title, institution, period}) => ({
       title,
-      subtitle: [institution, periodSubtitle(start, end)].filter(Boolean).join(' · '),
+      subtitle: [institution, formatPeriod(period)].filter(Boolean).join(' · '),
     }),
   },
 })
@@ -112,10 +112,16 @@ export const contact = defineType({
   fields: [
     defineField({
       name: 'instagram',
-      title: 'Instagram',
-      type: 'url',
-      description: 'Full profile URL, e.g. https://www.instagram.com/…',
-      validation: (rule) => rule.uri({scheme: ['https']}),
+      title: 'Instagram accounts',
+      type: 'array',
+      description: 'Full profile URLs, e.g. https://www.instagram.com/…',
+      of: [
+        defineArrayMember({
+          type: 'url',
+          validation: (rule) => rule.uri({scheme: ['https']}),
+        }),
+      ],
+      validation: (rule) => rule.unique(),
     }),
     defineField({
       name: 'linkedin',

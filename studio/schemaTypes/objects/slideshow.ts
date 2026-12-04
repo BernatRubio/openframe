@@ -1,5 +1,5 @@
 import {defineArrayMember, defineField, defineType} from 'sanity'
-import {altField} from '../fields'
+import {altField, placementFields, placementFieldset} from '../fields'
 import {slideshowProblem, type SlideshowValue} from '../rules'
 
 export const slideshow = defineType({
@@ -7,6 +7,7 @@ export const slideshow = defineType({
   title: 'Slideshow',
   type: 'object',
   description: 'Images viewed one at a time, in this order. Leave empty if this Project has none.',
+  fieldsets: [placementFieldset],
   fields: [
     defineField({
       name: 'images',
@@ -15,6 +16,7 @@ export const slideshow = defineType({
       of: [defineArrayMember({type: 'image', options: {hotspot: true}, fields: [altField]})],
       options: {layout: 'grid'},
     }),
+    ...placementFields,
     defineField({name: 'caption', title: 'Caption', type: 'caption'}),
   ],
   validation: (rule) => rule.custom<SlideshowValue>((value) => slideshowProblem(value) ?? true),
