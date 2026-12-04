@@ -1,6 +1,7 @@
 import {PlayIcon} from '@sanity/icons/Play'
 import {defineArrayMember, defineField, defineType} from 'sanity'
 import {VideoInput} from '../../components/VideoInput'
+import {placementFields, placementFieldset, placementSubtitle} from '../fields'
 import {videoProblem, type VideoStatus} from '../rules'
 
 export const VIDEO_STATUSES = [
@@ -12,7 +13,7 @@ export const VIDEO_STATUSES = [
 
 /**
  * A video Visual Media. The video itself lives in R2, never in Sanity (ADR-0003).
- * Every field except `caption` is written by the video pipeline, not by the Designer,
+ * Every field except the placement toggles and `caption` is written by the video pipeline, not by the Designer,
  * so they're hidden and VideoInput shows them instead.
  */
 export const video = defineType({
@@ -21,6 +22,7 @@ export const video = defineType({
   type: 'object',
   icon: PlayIcon,
   components: {input: VideoInput},
+  fieldsets: [placementFieldset],
   fields: [
     defineField({
       name: 'status',
@@ -69,15 +71,26 @@ export const video = defineType({
       readOnly: true,
       hidden: true,
     }),
+    ...placementFields,
     defineField({name: 'caption', title: 'Caption', type: 'caption'}),
   ],
   validation: (rule) =>
     rule.custom<{status?: VideoStatus}>((value) => videoProblem(value) ?? true).warning(),
   preview: {
-    select: {title: 'caption.title', status: 'status'},
-    prepare: ({title, status}) => ({
+    select: {
+      title: 'caption.title',
+      status: 'status',
+      showInGallery: 'showInGallery',
+      showOnHomepage: 'showOnHomepage',
+    },
+    prepare: ({title, status, showInGallery, showOnHomepage}) => ({
       title: title || 'Video',
-      subtitle: VIDEO_STATUSES.find((s) => s.value === status)?.title ?? 'Not uploaded',
+      subtitle: [
+        VIDEO_STATUSES.find((s) => s.value === status)?.title ?? 'Not uploaded',
+        placementSubtitle(showInGallery, showOnHomepage),
+      ]
+        .filter(Boolean)
+        .join(' · '),
       media: PlayIcon,
     }),
   },
