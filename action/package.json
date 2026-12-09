@@ -1,0 +1,25 @@
+{
+  "name": "action",
+  "private": true,
+  "type": "module",
+  "description": "The video Action (ADR-0003): turns a Master into Renditions and a Poster. Run by .github/workflows/video.yml.",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "encode-local": "node scripts/encode-local.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "check": "pnpm typecheck && pnpm test && prettier --check ."
+  },
+  "dependencies": {
+    "@sanity/client": "^8.18.0",
+    "aws4fetch": "^1.0.20"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "prettier": "^3.10.1",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,6 +1,7 @@
 packages:
   - studio
   - worker
+  - action
 allowBuilds:
   esbuild: true
   workerd: true

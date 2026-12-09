@@ -1,0 +1,58 @@
+# Turns an uploaded Master into Renditions and a Poster (ADR-0003). Started by the Worker once a Master is in
+# R2, or by hand to retry an upload whose Master is still there (masters/ is emptied after 2 days).
+#
+# This repo is public, so this log is public: never print a secret, a presigned URL or a token.
+name: Video
+
+on:
+  repository_dispatch:
+    types: [video-uploaded]
+  workflow_dispatch:
+    inputs:
+      uploadId:
+        description: The video's upload ID (a UUID), from its document in the Studio's Vision tool
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: video-${{ github.event.client_payload.uploadId || inputs.uploadId }}
+  cancel-in-progress: false
+
+jobs:
+  process:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    env:
+      # From the dispatch payload, so untrusted: only ever read from the environment, and checked to be a UUID
+      # before use. Never write it into a `run:` script with ${{ }}.
+      UPLOAD_ID: ${{ github.event.client_payload.uploadId || inputs.uploadId }}
+      SANITY_PROJECT_ID: ${{ vars.SANITY_PROJECT_ID }}
+      SANITY_API_TOKEN: ${{ secrets.SANITY_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --filter action
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg
+
+      - name: Make the Renditions and the Poster
+        timeout-minutes: 40
+        run: node action/src/main.ts
+        env:
+          R2_ACCOUNT_ID: ${{ vars.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+
+      # If the step above died without saying so (timed out, cancelled, crashed), tell the Designer.
+      - name: Mark the video as failed
+        if: failure() || cancelled()
+        run: node action/src/fail.ts
