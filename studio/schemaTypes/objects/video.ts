@@ -13,8 +13,11 @@ export const VIDEO_STATUSES = [
 
 /**
  * A video Visual Media. The video itself lives in R2, never in Sanity (ADR-0003).
- * Every field except the placement toggles and `caption` is written by the video pipeline, not by the Designer,
- * so they're hidden and VideoInput shows them instead.
+ * Every field except `poster`, the placement toggles and `caption` is written by the video pipeline, not by the
+ * Designer, so they're hidden and VideoInput shows them instead.
+ *
+ * Renditions and the automatic Poster are stored as R2 object keys, not URLs. The Studio and the site prepend
+ * the bucket's public address, so moving to a custom domain needs no migration.
  */
 export const video = defineType({
   name: 'video',
@@ -32,6 +35,13 @@ export const video = defineType({
       hidden: true,
     }),
     defineField({
+      name: 'uploadId',
+      description: 'Names this upload in R2 and lets the pipeline find the video again.',
+      type: 'string',
+      readOnly: true,
+      hidden: true,
+    }),
+    defineField({
       name: 'sources',
       description: 'Renditions, largest first.',
       type: 'array',
@@ -40,7 +50,7 @@ export const video = defineType({
           type: 'object',
           name: 'rendition',
           fields: [
-            defineField({name: 'url', type: 'url'}),
+            defineField({name: 'key', description: 'R2 object key', type: 'string'}),
             defineField({name: 'width', type: 'number'}),
             defineField({name: 'height', type: 'number'}),
           ],
@@ -49,7 +59,13 @@ export const video = defineType({
       readOnly: true,
       hidden: true,
     }),
-    defineField({name: 'poster', type: 'url', readOnly: true, hidden: true}),
+    defineField({
+      name: 'posterKey',
+      description: 'R2 object key of the frame the pipeline picked',
+      type: 'string',
+      readOnly: true,
+      hidden: true,
+    }),
     defineField({
       name: 'duration',
       description: 'Seconds',
@@ -71,6 +87,14 @@ export const video = defineType({
       readOnly: true,
       hidden: true,
     }),
+    defineField({
+      name: 'poster',
+      title: 'Poster',
+      description:
+        'Optional. Shown before the video plays, replacing the frame picked automatically.',
+      type: 'image',
+      options: {hotspot: true},
+    }),
     ...placementFields,
     defineField({name: 'caption', title: 'Caption', type: 'caption'}),
   ],
@@ -82,8 +106,9 @@ export const video = defineType({
       status: 'status',
       showInGallery: 'showInGallery',
       showOnHomepage: 'showOnHomepage',
+      poster: 'poster',
     },
-    prepare: ({title, status, showInGallery, showOnHomepage}) => ({
+    prepare: ({title, status, showInGallery, showOnHomepage, poster}) => ({
       title: title || 'Video',
       subtitle: [
         VIDEO_STATUSES.find((s) => s.value === status)?.title ?? 'Not uploaded',
@@ -91,7 +116,7 @@ export const video = defineType({
       ]
         .filter(Boolean)
         .join(' · '),
-      media: PlayIcon,
+      media: poster?.asset ? poster : PlayIcon,
     }),
   },
 })

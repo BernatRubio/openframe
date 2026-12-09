@@ -1,13 +1,7 @@
 import {Badge, Card, Stack, Text} from '@sanity/ui'
 import type {ObjectInputProps} from 'sanity'
-import type {VideoStatus} from '../schemaTypes/rules'
-
-type VideoValue = {
-  status?: VideoStatus
-  sources?: {url?: string; width?: number; height?: number}[]
-  poster?: string
-  error?: string
-}
+import {videoBaseUrl} from '../env'
+import {videoUrl, type VideoValue} from './videoState'
 
 const TONES = {
   uploading: 'primary',
@@ -23,7 +17,8 @@ const TONES = {
  * Until then the Designer can place videos and write their Captions, and upload later.
  */
 export function VideoInput(props: ObjectInputProps<VideoValue>) {
-  const {status, sources, poster, error} = props.value ?? {}
+  const {status, sources, posterKey, error} = props.value ?? {}
+  const urls = (sources ?? []).map((s) => videoUrl(videoBaseUrl, s.key)).filter(Boolean)
 
   return (
     <Stack gap={4}>
@@ -45,14 +40,16 @@ export function VideoInput(props: ObjectInputProps<VideoValue>) {
             </Text>
           )}
           {status === 'failed' && error && <Text size={1}>{error}</Text>}
-          {status === 'ready' && sources?.[0]?.url && (
+          {status === 'ready' && urls.length > 0 && (
             <video
               controls
               preload="metadata"
-              poster={poster}
+              poster={videoUrl(videoBaseUrl, posterKey)}
               style={{width: '100%', maxHeight: 360, background: 'black'}}
             >
-              {sources.map((s) => s.url && <source key={s.url} src={s.url} type="video/mp4" />)}
+              {urls.map((url) => (
+                <source key={url} src={url} type="video/mp4" />
+              ))}
             </video>
           )}
         </Stack>
