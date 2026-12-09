@@ -1,6 +1,6 @@
 // The Worker that hands the Studio upload URLs for Masters (ADR-0003). Deploy: pnpm --filter worker run deploy
 // Secrets (set with `wrangler secret put <NAME>`, never here): R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY,
-// GITHUB_DISPATCH_TOKEN. See the README's Credentials section.
+// GITHUB_DISPATCH_TOKEN. See Credentials in docs/setup.md.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "openframe-video",

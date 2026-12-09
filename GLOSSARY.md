@@ -86,6 +86,10 @@ _Avoid_: Admin, backend, dashboard, CMS
 The original video file the Designer uploads, before it is prepared for the web. Masters are not kept.
 _Avoid_: Original, source file, raw
 
+**Upload**:
+One attempt to send a Master and prepare it for the web, named by its upload ID. Choosing another file for a video starts a new Upload.
+_Avoid_: Job, transcode, encoding
+
 **Rendition**:
 A web-ready version of a video produced from its Master, at a given resolution.
 _Avoid_: Variant, transcode, encoding
