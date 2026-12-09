@@ -2,7 +2,6 @@ import {visionTool} from '@sanity/vision'
 import {defineConfig} from 'sanity'
 import {structureTool} from 'sanity/structure'
 import {dataset, projectId} from './env'
-import {CV_ID} from './schemaTypes/documents/cv'
 import {schemaTypes} from './schemaTypes'
 import {structure} from './structure'
 
@@ -14,6 +13,10 @@ export default defineConfig({
   title: 'openframe',
   projectId,
   dataset,
+
+  // Keep the session token in the browser rather than in a cookie, so the video input can show it to the
+  // Worker, which checks who is uploading (ADR-0003). A cookie session would never reach the Worker.
+  auth: {loginMethod: 'token'},
 
   plugins: [
     structureTool({structure}),

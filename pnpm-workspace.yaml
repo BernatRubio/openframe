@@ -1,2 +1,8 @@
 packages:
   - studio
+  - video
+  - worker
+  - action
+allowBuilds:
+  esbuild: true
+  workerd: true

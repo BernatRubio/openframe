@@ -3,7 +3,41 @@ import {EnvelopeIcon} from '@sanity/icons/Envelope'
 import {InsertAboveIcon} from '@sanity/icons/InsertAbove'
 import {defineArrayMember, defineField, defineType} from 'sanity'
 import {yearMonthField} from '../fields'
-import {formatPeriod, periodProblem, type PeriodValue} from '../rules'
+// A period's start and end are ISO dates, of which only the month and year count (ADR-0006).
+type PeriodValue = {start?: string; end?: string}
+
+const yearMonth = (date: string) => date.slice(0, 7)
+
+function periodProblem(period: PeriodValue | undefined) {
+  if (!period?.start || !period.end) return undefined
+  return yearMonth(period.end) < yearMonth(period.start)
+    ? "The end can't be before the start."
+    : undefined
+}
+
+/** "Mar 2023–present", for a preview subtitle. Undefined until the period has a start. */
+function formatPeriod(period: PeriodValue | undefined) {
+  if (!period?.start) return undefined
+  const format = (date: string) =>
+    new Date(`${yearMonth(date)}-01T00:00:00Z`).toLocaleDateString('en', {
+      month: 'short',
+      year: 'numeric',
+      timeZone: 'UTC',
+    })
+  return `${format(period.start)}–${period.end ? format(period.end) : 'present'}`
+}
+
+/**
+ * A Job's or Education's period. Its rule is set here rather than on the type, because a field's own
+ * validation replaces its type's.
+ */
+const periodField = defineField({
+  name: 'period',
+  title: 'Period',
+  type: 'period',
+  validation: (rule) =>
+    rule.required().custom<PeriodValue>((value) => periodProblem(value) ?? true),
+})
 
 /** From one month and year to another (ADR-0006). No end means it's ongoing. */
 export const period = defineType({
@@ -20,7 +54,6 @@ export const period = defineType({
     }),
     yearMonthField({name: 'end', title: 'To', description: 'Leave empty if ongoing.'}),
   ],
-  validation: (rule) => rule.custom<PeriodValue>((value) => periodProblem(value) ?? true),
 })
 
 export const job = defineType({
@@ -43,12 +76,7 @@ export const job = defineType({
       validation: (rule) => rule.required(),
     }),
     defineField({name: 'location', title: 'Location', type: 'string'}),
-    defineField({
-      name: 'period',
-      title: 'Period',
-      type: 'period',
-      validation: (rule) => rule.required(),
-    }),
+    periodField,
     defineField({
       name: 'bullets',
       title: 'Bullet points',
@@ -88,12 +116,7 @@ export const education = defineType({
       type: 'string',
       validation: (rule) => rule.required(),
     }),
-    defineField({
-      name: 'period',
-      title: 'Period',
-      type: 'period',
-      validation: (rule) => rule.required(),
-    }),
+    periodField,
   ],
   preview: {
     select: {title: 'title', institution: 'institution', period: 'period'},

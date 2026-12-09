@@ -1,3 +1,4 @@
 dist
 .sanity
 node_modules
+sanity.types.ts

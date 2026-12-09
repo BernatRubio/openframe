@@ -4,6 +4,8 @@
 node_modules
 dist
 .sanity
+.wrangler
+.dev.vars
 .env
 .env.*
 !.env.example
