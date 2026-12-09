@@ -1,0 +1,20 @@
+// The Worker that hands the Studio upload URLs for Masters (ADR-0003). Deploy: pnpm --filter worker run deploy
+// Secrets (set with `wrangler secret put <NAME>`, never here): R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY,
+// GITHUB_DISPATCH_TOKEN. See the README's Credentials section.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "openframe-video",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  // The Designer's Cloudflare account, which owns the bucket. Not a secret.
+  "account_id": "1a23beed0e9090ee2f80ac59aa7e71ed",
+  "workers_dev": true,
+  "r2_buckets": [{"binding": "BUCKET", "bucket_name": "openframe"}],
+  "vars": {
+    "SANITY_PROJECT_ID": "q4he1c6x",
+    "R2_ACCOUNT_ID": "1a23beed0e9090ee2f80ac59aa7e71ed",
+    "R2_BUCKET": "openframe",
+    "GITHUB_REPOSITORY": "BernatRubio/openframe",
+    "ALLOWED_ORIGINS": "https://openframe.sanity.studio,http://localhost:3333",
+  },
+}
