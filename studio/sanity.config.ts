@@ -2,7 +2,6 @@ import {visionTool} from '@sanity/vision'
 import {defineConfig} from 'sanity'
 import {structureTool} from 'sanity/structure'
 import {dataset, projectId} from './env'
-import {CV_ID} from './schemaTypes/documents/cv'
 import {schemaTypes} from './schemaTypes'
 import {structure} from './structure'
 

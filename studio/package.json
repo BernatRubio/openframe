@@ -9,8 +9,10 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "validate": "sanity schema validate",
-    "check": "pnpm typecheck && pnpm test && pnpm validate && prettier --check .",
-    "format": "prettier --write ."
+    "check": "pnpm typegen:check && pnpm typecheck && pnpm test && pnpm validate && prettier --check .",
+    "format": "prettier --write .",
+    "typegen": "sanity schema extract --force --path .sanity/schema.json && sanity typegen generate",
+    "typegen:check": "sanity schema extract --force --path .sanity/schema.json && sanity typegen generate --config-path sanity-typegen.check.json && diff -q sanity.types.ts .sanity/sanity.types.ts"
   },
   "dependencies": {
     "@sanity/icons": "^5.4.0",
@@ -24,6 +26,8 @@
     "video": "workspace:*"
   },
   "devDependencies": {
+    "@sanity/schema": "6.25.0",
+    "@sanity/validation": "6.25.0",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "prettier": "^3.10.1",

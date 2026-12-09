@@ -5,9 +5,14 @@ import {TextIcon} from '@sanity/icons/Text'
 import {defineArrayMember, defineField, defineType} from 'sanity'
 import {altField, placementFields, placementFieldset, placementSubtitle, yearField} from '../fields'
 import {PROJECT_TYPES} from '../projectTypes'
-import {projectTypeProblem} from '../rules'
 
-const projectTypeValues = PROJECT_TYPES.map((t) => t.value)
+const projectTypeValues: readonly string[] = PROJECT_TYPES.map((t) => t.value)
+
+// Types are a fixed list in code (ADR-0006). A Project can still hold one removed from it since.
+const projectTypeProblem = (value: string | undefined) =>
+  value !== undefined && !projectTypeValues.includes(value)
+    ? `"${value}" is no longer a Project type. Pick one from the list.`
+    : undefined
 
 /** A single piece of work presented on the site. Its structure is fixed (ADR-0001). */
 export const project = defineType({
@@ -49,9 +54,7 @@ export const project = defineType({
       group: 'details',
       options: {list: [...PROJECT_TYPES], layout: 'dropdown'},
       validation: (rule) =>
-        rule
-          .required()
-          .custom<string>((value) => projectTypeProblem(value, projectTypeValues) ?? true),
+        rule.required().custom<string>((value) => projectTypeProblem(value) ?? true),
     }),
     defineField({
       name: 'disciplines',

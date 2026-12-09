@@ -3,7 +3,18 @@ import {defineArrayMember, defineField, defineType} from 'sanity'
 import {VideoInput} from '../../components/VideoInput'
 import {placementFields, placementFieldset, placementSubtitle} from '../fields'
 import type {Video, VideoField, VideoStatus} from 'video'
-import {videoProblem} from '../rules'
+import type {Video as StoredVideo} from '../../sanity.types'
+
+// The video package's Video must fit what this schema stores, so renaming a pipeline field on either side, or
+// changing its type, fails to compile instead of silently desynchronising the Action and the Studio.
+type StoredVideoFits = Video extends Pick<StoredVideo, keyof Video> ? true : never
+const storedVideoFits: StoredVideoFits = true
+void storedVideoFits
+
+const videoProblem = (video: Video | undefined) =>
+  video?.status === 'ready'
+    ? undefined
+    : "This video isn't ready yet, so it won't appear on the site."
 
 export const VIDEO_STATUSES = [
   {title: 'Uploading', value: 'uploading'},
