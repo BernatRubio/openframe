@@ -8,10 +8,10 @@ Sanity serves uploaded files as they are, with no transcoding. A Designer's expo
 
 The flow:
 
-1. A custom Studio input asks a Cloudflare Worker for a presigned PUT URL and uploads the Master to R2 `masters/`.
-2. The Worker triggers a GitHub Action through `repository_dispatch`.
-3. The Action uses ffmpeg to produce 1080p and 720p Renditions and a Poster, and writes them to R2 `videos/<id>/`.
-4. The Action patches the document's `video` object (`status`, `sources[]`, `poster`, `duration`, `aspectRatio`).
+1. A custom Studio input asks a Cloudflare Worker for a presigned PUT URL. It records the upload ID the Worker chose on the `video` object, with status `uploading`, and uploads the Master to R2 `masters/<uploadId>`.
+2. The Worker triggers a GitHub Action through `repository_dispatch`, with the upload ID as the only payload.
+3. The Action sets the status to `processing`. It uses ffmpeg to produce 1080p and 720p Renditions and a Poster, and writes them to R2 `videos/<uploadId>/`.
+4. The Action patches the `video` object (`status`, `sources[]`, `posterKey`, `duration`, `aspectRatio`).
 5. The Action deletes the Master.
 
 The `video` object is the record of truth. The custom input shows its `status` (`uploading`, `processing`, `ready`, `failed`) and previews the Renditions from R2. The Worker keeps the R2 and GitHub credentials out of the Studio bundle.
@@ -32,3 +32,15 @@ The `video` object is the record of truth. The custom input shows its `status` (
 - Removing or replacing a video leaves orphaned R2 prefixes. A periodic cleanup job deletes prefixes that no document references.
 - Masters must be under 5 GiB, the most a single presigned PUT to R2 allows. The Designer confirmed theirs will be. The Studio input must refuse larger files before uploading, because a presigned URL can't enforce a size. If that ever changes, the upload needs R2 multipart instead.
 - Cloudflare Media Transformations can't replace the ffmpeg step. Its input is limited to 100 MB and must be an H.264 MP4, so ProRes Masters don't qualify (checked 2026-12-02, see `docs/research/cloudflare-video-pipeline.md`).
+
+## Decisions made while building it (2026-12-09)
+
+- **R2 keys, not URLs.** `sources[].key` and `posterKey` hold object keys like `videos/<uploadId>/1080.mp4`. The Studio and the site prepend the bucket's public address from config. Moving from `r2.dev` to a custom domain is then a config change, with no migration.
+- **The Designer can replace the Poster.** `poster` is an optional image in Sanity, served through its image pipeline. When it's empty, the site uses `posterKey`: ffmpeg's `thumbnail` pick of the most representative frame in the first five seconds, which skips black openings.
+- **The upload ID finds the video, not the document ID.** The Action patches every document version holding the upload ID: the draft, the published Project if it was published while processing, and duplicates. Each patch is guarded by the document's revision and retried, so it never overwrites the Designer's edits. If the Designer chooses another file while one is processing, the old run finds nothing to patch and deletes what it stored.
+- **The Action writes `processing`, not the Studio.** A late `processing` from the Studio could otherwise overwrite `ready`. The Studio writes only `uploading`, or `failed` when the upload itself fails.
+- **Masters are kept when processing fails**, so the Developer can re-run the workflow. An R2 lifecycle rule deletes `masters/` objects after 2 days. That also covers uploads that were abandoned.
+- **Masters share the public bucket.** `r2.dev` serves every object, so a Master can be downloaded at full quality while it's processing, or for up to 2 days after a failure. Doing so needs its upload ID, which is public once its Project is published. We accept this: the ID is a random UUID and the window is short. A separate private bucket for Masters would close it.
+- **The Worker checks the Designer's own Sanity session.** It asks Sanity whose it is, and only project members with a role other than Viewer get an upload URL. For the Studio to hold the token, it uses `loginMethod: 'token'`.
+- **Renditions are public, so the Action strips their metadata** (GPS, camera). It tone-maps HDR (HLG/PQ) footage to SDR BT.709. Renditions fit a 1920×1080 or 1280×720 box turned to match the video, are never enlarged, and are named by their short side.
+- **The clean-up job for orphaned `videos/` prefixes isn’t built yet.**
