@@ -1,5 +1,6 @@
 import {orderRankField, orderRankOrdering} from '@sanity/orderable-document-list'
 import {DocumentIcon} from '@sanity/icons/Document'
+import {ImageIcon} from '@sanity/icons/Image'
 import {ImagesIcon} from '@sanity/icons/Images'
 import {TextIcon} from '@sanity/icons/Text'
 import {defineArrayMember, defineField, defineType} from 'sanity'
@@ -81,6 +82,7 @@ export const project = defineType({
         defineArrayMember({
           type: 'image',
           title: 'Image',
+          icon: ImageIcon,
           options: {hotspot: true},
           fieldsets: [placementFieldset],
           fields: [
