@@ -1,154 +1,155 @@
 import {describe, expect, it, vi} from 'vitest'
-import {MESSAGES} from './messages.ts'
-import type {DocPatch, Target} from './patches.ts'
-import {DesignerError, processUpload, type Deps} from './pipeline.ts'
-import type {Probe} from './probe.ts'
+import {videoDocuments} from 'video'
+import {memoryStore, type StoredDocument} from 'video/memory'
+import {processUpload, type Deps} from './pipeline.ts'
+import type {Transcoded} from './transcode.ts'
 
 const ID = '3b241101-e2bb-4255-8caf-4136c566a962'
-const MASTER: Probe = {
-  videoStream: 0,
-  width: 3840,
-  height: 2160,
-  duration: 60,
-  fps: 25,
-  hasAudio: true,
-  hdr: false,
+
+const TRANSCODED: Transcoded = {
+  renditions: [
+    {name: '1080', width: 1920, height: 1080, path: '/w/1080.mp4'},
+    {name: '720', width: 1280, height: 720, path: '/w/720.mp4'},
+  ],
+  poster: '/w/poster.jpg',
+  duration: 59.96,
+  aspectRatio: 1920 / 1080,
 }
 
-/**
- * A fake world: `documents` is what Sanity holds, as the Action's query would return it, applying every
- * committed patch's status so later reads see it. Pass a list of states to make it change between reads.
- */
-function world({
-  documents = [
-    [{_id: 'drafts.p', _rev: 'r', videos: [{_key: 'k', status: 'uploading'}]}],
-  ] as Target[][],
-  masterStored = true,
-  unreadable = false,
-} = {}) {
-  let reads = 0
-  let current = documents[0]
-  const committed: DocPatch[][] = []
-  const objects = new Set(masterStored ? [`masters/${ID}`] : [])
-  const read = () => {
-    current = structuredClone(documents[Math.min(reads++, documents.length - 1)] ?? current)
-    return current
-  }
+const project = (id: string, video: object): StoredDocument => ({
+  _id: id,
+  _type: 'project',
+  visualMedia: [{_type: 'video', _key: 'v1', uploadId: ID, ...video}],
+})
 
+/** The Action's world: Sanity in memory, R2 as a set of keys, and a transcode that always works. */
+function world({
+  documents = [project('drafts.p1', {status: 'uploading'})],
+  masterStored = true,
+}: {documents?: StoredDocument[]; masterStored?: boolean} = {}) {
+  const store = memoryStore(documents)
+  const stored = new Set(masterStored ? [`masters/${ID}`] : [])
   const deps: Deps = {
-    docs: {
-      find: async () => read(),
-      update: async (build) => {
-        const patches = build(read())
-        if (patches.length > 0) committed.push(patches)
-        return patches.reduce((n, p) => n + p.items, 0)
-      },
-    },
+    documents: videoDocuments(store, {sleep: async () => {}}),
     storage: {
-      download: vi.fn(async (key: string) => objects.has(key)),
-      upload: vi.fn(async (key: string) => void objects.add(key)),
-      remove: vi.fn(async (key: string) => void objects.delete(key)),
+      download: vi.fn(async (key: string) => stored.has(key)),
+      upload: vi.fn(async (key: string) => void stored.add(key)),
+      remove: vi.fn(async (key: string) => void stored.delete(key)),
     },
-    media: {
-      probe: vi.fn(async (path: string) => {
-        if (path.endsWith('master')) return unreadable ? undefined : MASTER
-        const [width, height] = path.endsWith('1080.mp4') ? [1920, 1080] : [1280, 720]
-        return {...MASTER, width, height, duration: 59.96}
-      }),
-      encode: vi.fn(async () => {}),
-      poster: vi.fn(async () => {}),
-    },
-    workdir: '/w',
+    transcode: vi.fn(async (): Promise<Transcoded | 'unreadable'> => TRANSCODED),
+    folder: '/w',
+    run: '42',
     sleep: vi.fn(async () => {}),
     log: () => {},
   }
-  return {deps, committed, objects}
+  const video = (id = 'drafts.p1') => store.get(id)?.visualMedia?.[0]
+  return {deps, store, stored, video}
 }
 
-const statuses = (committed: DocPatch[][]) =>
-  committed.map((patches) =>
-    patches.flatMap((p) =>
-      Object.entries(p.set)
-        .filter(([path]) => path.endsWith('.status'))
-        .map(([, value]) => `${p.id}:${value}`),
-    ),
-  )
-
 describe('processUpload', () => {
-  it('encodes, stores and records the Renditions, then deletes the Master', async () => {
-    const {deps, committed, objects} = world()
+  it('records the Renditions on every version of the Project and deletes the Master', async () => {
+    const {deps, stored, video} = world({
+      documents: [
+        project('drafts.p1', {status: 'uploading'}),
+        project('p1', {status: 'uploading'}),
+      ],
+    })
     await expect(processUpload(ID, deps)).resolves.toBe('ready')
 
-    expect(statuses(committed)).toEqual([['drafts.p:processing'], ['drafts.p:ready']])
-    expect([...objects].sort()).toEqual([
+    for (const id of ['drafts.p1', 'p1']) {
+      expect(video(id)).toMatchObject({
+        status: 'ready',
+        posterKey: `videos/${ID}/poster.jpg`,
+        duration: 59.96,
+        sources: [{key: `videos/${ID}/1080.mp4`}, {key: `videos/${ID}/720.mp4`}],
+      })
+    }
+    expect([...stored].sort()).toEqual([
       `videos/${ID}/1080.mp4`,
       `videos/${ID}/720.mp4`,
       `videos/${ID}/poster.jpg`,
     ])
-    expect(deps.media.encode).toHaveBeenCalledWith('/w/master', MASTER, expect.any(Array), [
+    expect(deps.storage.upload).toHaveBeenCalledWith(
+      `videos/${ID}/1080.mp4`,
       '/w/1080.mp4',
-      '/w/720.mp4',
-    ])
-    expect(deps.media.poster).toHaveBeenCalledWith('/w/1080.mp4', MASTER, '/w/poster.jpg')
-
-    const ready = committed[1][0].set
-    expect(ready['visualMedia[_key=="k"].duration']).toBe(59.96)
-    expect(ready['visualMedia[_key=="k"].aspectRatio']).toBe(1.7778)
-    expect(ready['visualMedia[_key=="k"].posterKey']).toBe(`videos/${ID}/poster.jpg`)
-  })
-
-  it('also updates the published Project if it was published while processing', async () => {
-    const uploading: Target = {
-      _id: 'drafts.p',
-      _rev: 'r',
-      videos: [{_key: 'k', status: 'uploading'}],
-    }
-    const published: Target = {_id: 'p', _rev: 'r', videos: [{_key: 'k', status: 'processing'}]}
-    const {deps, committed} = world({documents: [[uploading], [uploading], [published]]})
-    await expect(processUpload(ID, deps)).resolves.toBe('ready')
-    expect(statuses(committed).at(-1)).toEqual(['p:ready'])
+      'video/mp4',
+    )
+    expect(deps.storage.upload).toHaveBeenCalledWith(
+      `videos/${ID}/poster.jpg`,
+      '/w/poster.jpg',
+      'image/jpeg',
+    )
   })
 
   it('waits for the Studio’s save, then gives up and deletes the Master', async () => {
-    const {deps, committed, objects} = world({documents: [[]]})
+    const {deps, stored} = world({documents: []})
     await expect(processUpload(ID, deps)).resolves.toBe('abandoned')
     expect(deps.sleep).toHaveBeenCalledTimes(6)
-    expect(objects.size).toBe(0)
-    expect(committed).toEqual([])
-    expect(deps.media.encode).not.toHaveBeenCalled()
+    expect(deps.transcode).not.toHaveBeenCalled()
+    expect(stored.size).toBe(0)
   })
 
-  it('cleans up after itself when the video was replaced during processing', async () => {
-    const holding: Target = {_id: 'drafts.p', _rev: 'r', videos: [{_key: 'k', status: 'uploading'}]}
-    // After the encode, the query no longer finds this upload: the Designer chose another file.
-    const {deps, committed, objects} = world({documents: [[holding], [holding], []]})
+  it('deletes what it stored when the video was replaced during processing', async () => {
+    const {deps, store, stored, video} = world()
+    vi.mocked(deps.transcode).mockImplementation(async () => {
+      // Meanwhile the Designer chose another file for this video.
+      video()!.uploadId = '9c5b94b1-35ad-49bb-b118-8e8fc24abf80'
+      store.touch('drafts.p1')
+      return TRANSCODED
+    })
     await expect(processUpload(ID, deps)).resolves.toBe('abandoned')
-    expect(statuses(committed)).toEqual([['drafts.p:processing']])
-    expect(objects.size).toBe(0)
+    expect(stored.size).toBe(0)
+    expect(video()?.status).toBe('processing')
   })
 
-  it('does nothing when an earlier run already finished', async () => {
-    const done: Target = {_id: 'p', _rev: 'r', videos: [{_key: 'k', status: 'ready'}]}
-    const {deps, committed} = world({documents: [[done]], masterStored: false})
+  it('tells the Designer when the upload never finished', async () => {
+    const {deps, video} = world({masterStored: false})
+    await expect(processUpload(ID, deps)).resolves.toBe('failed')
+    expect(video()).toMatchObject({
+      status: 'failed',
+      error: expect.stringMatching(/upload didn’t finish.*\(run 42\)$/),
+    })
+    expect(deps.transcode).not.toHaveBeenCalled()
+  })
+
+  it('does nothing when an earlier run already finished the Upload', async () => {
+    const {deps, video} = world({
+      documents: [project('p1', {status: 'ready', posterKey: 'kept'})],
+      masterStored: false,
+    })
     await expect(processUpload(ID, deps)).resolves.toBe('duplicate')
-    expect(committed).toEqual([])
+    expect(video('p1')).toMatchObject({status: 'ready', posterKey: 'kept'})
   })
 
-  it('fails with a message for the Designer when the Master never arrived', async () => {
-    const {deps} = world({masterStored: false})
-    await expect(processUpload(ID, deps)).rejects.toEqual(new DesignerError(MESSAGES.masterMissing))
+  it('tells the Designer when the file isn’t a video it can read', async () => {
+    const {deps, video} = world()
+    vi.mocked(deps.transcode).mockResolvedValue('unreadable')
+    await expect(processUpload(ID, deps)).resolves.toBe('failed')
+    expect(video()).toMatchObject({
+      status: 'failed',
+      error: expect.stringMatching(/couldn’t be read/),
+    })
   })
 
-  it('fails with a message for the Designer when the file isn’t a video', async () => {
-    const {deps} = world({unreadable: true})
-    await expect(processUpload(ID, deps)).rejects.toEqual(new DesignerError(MESSAGES.unreadable))
-    expect(deps.media.encode).not.toHaveBeenCalled()
+  it('keeps the Master after an unexpected failure, so the run can be repeated', async () => {
+    const {deps, stored, video} = world()
+    vi.mocked(deps.storage.upload).mockRejectedValue(new Error('PUT failed with HTTP 500'))
+    await expect(processUpload(ID, deps)).resolves.toBe('failed')
+    expect(video()).toMatchObject({
+      status: 'failed',
+      error: expect.stringMatching(/failed.*\(run 42\)$/),
+    })
+    // Only the generic message: the dataset is public.
+    expect(video()?.error).not.toMatch(/HTTP 500/)
+    expect(stored.has(`masters/${ID}`)).toBe(true)
   })
 
-  it('keeps the Master when encoding fails, so the run can be repeated', async () => {
-    const {deps, objects} = world()
-    vi.mocked(deps.media.encode).mockRejectedValue(new Error('ffmpeg exited with code 1'))
-    await expect(processUpload(ID, deps)).rejects.toThrow('ffmpeg')
-    expect(objects.has(`masters/${ID}`)).toBe(true)
+  it('finishes a retried Upload that had failed', async () => {
+    const {deps, video} = world({
+      documents: [project('drafts.p1', {status: 'failed', error: 'Old'})],
+    })
+    await expect(processUpload(ID, deps)).resolves.toBe('ready')
+    expect(video()).toMatchObject({status: 'ready'})
+    expect(video()).not.toHaveProperty('error')
   })
 })

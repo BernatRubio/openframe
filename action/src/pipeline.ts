@@ -1,124 +1,95 @@
 import {join} from 'node:path'
-import {masterKey, posterKey, renditionKey} from './keys.ts'
-import {MESSAGES} from './messages.ts'
-import {processingPatches, readyPatches, type Ready} from './patches.ts'
-import {planRenditions, type Rendition} from './plan.ts'
-import type {Probe} from './probe.ts'
+import {masterKey, posterKey, renditionKey, type FailureReason, type VideoDocuments} from 'video'
 import type {Storage} from './r2.ts'
-import type {Documents} from './sanity.ts'
-
-/** A failure with a message for the Designer, written to the video's `error`. */
-export class DesignerError extends Error {}
-
-export type Media = {
-  probe: (path: string) => Promise<Probe | undefined>
-  encode: (input: string, probe: Probe, renditions: Rendition[], outputs: string[]) => Promise<void>
-  poster: (rendition: string, probe: Probe, output: string) => Promise<void>
-}
+import type {Transcoded} from './transcode.ts'
 
 export type Deps = {
-  docs: Documents
+  documents: VideoDocuments
   storage: Storage
-  media: Media
-  /** An empty folder for the Master and the outputs. */
-  workdir: string
+  transcode: (master: string, folder: string) => Promise<Transcoded | 'unreadable'>
+  /** An empty folder for the Master and what's made from it. */
+  folder: string
+  /** The workflow run, named in failure messages so the Developer can find its log. */
+  run?: string
   sleep: (ms: number) => Promise<void>
   log: (message: string) => void
 }
 
 /**
- * - `ready`: the Renditions and Poster are in R2 and every video holding the upload says so.
- * - `abandoned`: no document holds the upload any more (re-uploaded, draft discarded, Project deleted),
- *   so everything it stored has been deleted.
- * - `duplicate`: an earlier run already finished this upload.
+ * - `ready`: the Renditions and Poster are stored and every video holding the Upload says so.
+ * - `abandoned`: no document holds the Upload any more, so everything it stored was deleted.
+ * - `duplicate`: an earlier run already finished the Upload.
+ * - `failed`: the videos say why. The Master is kept, so the run can be repeated.
  */
-export type Outcome = 'ready' | 'abandoned' | 'duplicate'
+export type Outcome = 'ready' | 'abandoned' | 'duplicate' | 'failed'
 
-// The Studio saves the upload ID before the upload starts, so it's normally there long before the Action.
+// The Studio saves the upload ID before sending the file, so it's normally there long before the Action.
 // This covers a slow save.
 const FIND_ATTEMPTS = 7
 const FIND_INTERVAL_MS = 15_000
 
-/** Turns a Master into Renditions and a Poster and records them on every video holding it (ADR-0003). */
+/** Turns an Upload's Master into Renditions and a Poster, and records them on its videos (ADR-0003). */
 export async function processUpload(uploadId: string, deps: Deps): Promise<Outcome> {
-  const {docs, storage, media, workdir, log} = deps
-  const master = masterKey(uploadId)
+  const {documents, storage, folder, log} = deps
 
-  if (!(await waitForTargets(deps))) {
-    log('No document holds this upload. Deleting its Master.')
-    await storage.remove(master)
-    return 'abandoned'
-  }
-  await docs.update(processingPatches)
-
-  const masterPath = join(workdir, 'master')
-  if (!(await storage.download(master, masterPath))) {
-    const targets = await docs.find()
-    if (targets.length === 0) return 'abandoned'
-    if (targets.every((t) => t.videos.every((v) => v.status === 'ready'))) {
-      log('The Master is gone and every video is ready: an earlier run finished this upload.')
-      return 'duplicate'
-    }
-    throw new DesignerError(MESSAGES.masterMissing)
-  }
-
-  const probe = await media.probe(masterPath)
-  if (!probe) throw new DesignerError(MESSAGES.unreadable)
-  const renditions = planRenditions(probe)
-  log(
-    `Master: ${probe.width}×${probe.height}, ${probe.duration.toFixed(1)} s` +
-      `${probe.hdr ? ', HDR' : ''}${probe.hasAudio ? '' : ', no audio'}. ` +
-      `Renditions: ${renditions.map((r) => `${r.width}×${r.height}`).join(', ')}.`,
-  )
-
-  const outputs = renditions.map((r) => join(workdir, `${r.name}.mp4`))
-  const posterPath = join(workdir, 'poster.jpg')
-  await media.encode(masterPath, probe, renditions, outputs)
-  await media.poster(outputs[0], probe, posterPath)
-
-  // Record what was actually written, not what was planned.
-  const sources: Ready['sources'] = []
-  let duration = probe.duration
-  for (const [i, rendition] of renditions.entries()) {
-    const written = await media.probe(outputs[i])
-    if (!written) throw new Error(`Rendition ${rendition.name} is unreadable`)
-    if (i === 0) duration = written.duration
-    sources.push({
-      name: rendition.name,
-      key: renditionKey(uploadId, rendition.name),
-      width: written.width,
-      height: written.height,
-    })
-  }
-
-  const stored = [...sources.map((s) => s.key), posterKey(uploadId)]
-  for (const [i, source] of sources.entries()) {
-    await storage.upload(source.key, outputs[i], 'video/mp4')
-  }
-  await storage.upload(posterKey(uploadId), posterPath, 'image/jpeg')
-
-  const ready: Ready = {
-    sources,
-    posterKey: posterKey(uploadId),
-    duration,
-    aspectRatio: sources[0].width / sources[0].height,
-  }
-  const patched = await docs.update((targets) => readyPatches(targets, ready))
-  if (patched === 0) {
-    log('No document holds this upload any more. Deleting what it stored.')
-    for (const key of [...stored, master]) await storage.remove(key)
+  if (!(await start(uploadId, deps))) {
+    log('No document holds this Upload. Deleting its Master.')
+    await storage.remove(masterKey(uploadId))
     return 'abandoned'
   }
 
-  await storage.remove(master)
-  log(`Ready: ${patched} video(s) updated.`)
+  try {
+    return await process(uploadId, deps)
+  } catch (error) {
+    // The message only: nothing here carries a credential, but keep stack traces out of the public log.
+    log(`Processing failed: ${error instanceof Error ? error.message : String(error)}`)
+    await fail(uploadId, 'unexpected', deps)
+    return 'failed'
+  }
+}
+
+async function process(uploadId: string, deps: Deps): Promise<Outcome> {
+  const {documents, storage, folder, log} = deps
+  const master = join(folder, 'master')
+  if (!(await storage.download(masterKey(uploadId), master))) {
+    // Gone because an earlier run finished and deleted it, or never fully uploaded.
+    const {changed} = await fail(uploadId, 'masterMissing', deps)
+    return changed === 0 ? 'duplicate' : 'failed'
+  }
+  const result = await deps.transcode(master, folder)
+  if (result === 'unreadable') {
+    await fail(uploadId, 'unreadable', deps)
+    return 'failed'
+  }
+
+  const keys = [
+    ...result.renditions.map((r) => renditionKey(uploadId, r.name)),
+    posterKey(uploadId),
+  ]
+  for (const [i, {path}] of result.renditions.entries()) {
+    await storage.upload(keys[i], path, 'video/mp4')
+  }
+  await storage.upload(posterKey(uploadId), result.poster, 'image/jpeg')
+
+  const {holding} = await documents.apply({type: 'processingSucceeded', uploadId, result})
+  if (holding === 0) {
+    log('No document holds this Upload any more. Deleting what it stored.')
+    for (const key of [...keys, masterKey(uploadId)]) await storage.remove(key)
+    return 'abandoned'
+  }
+  await storage.remove(masterKey(uploadId))
   return 'ready'
 }
 
-async function waitForTargets({docs, sleep}: Deps) {
+/** Marks the Upload as processing, waiting for the Studio's save if needed. False if nothing ever holds it. */
+async function start(uploadId: string, {documents, sleep}: Deps) {
   for (let attempt = 1; attempt <= FIND_ATTEMPTS; attempt++) {
-    if ((await docs.find()).length > 0) return true
+    const {holding} = await documents.apply({type: 'processingStarted', uploadId})
+    if (holding > 0) return true
     if (attempt < FIND_ATTEMPTS) await sleep(FIND_INTERVAL_MS)
   }
   return false
 }
+
+const fail = (uploadId: string, reason: FailureReason, {documents, run}: Deps) =>
+  documents.apply({type: 'processingFailed', uploadId, reason, run})

@@ -183,6 +183,9 @@ importers:
       aws4fetch:
         specifier: ^1.0.20
         version: 1.0.20
+      video:
+        specifier: workspace:*
+        version: link:../video
     devDependencies:
       '@types/node':
         specifier: ^26.6.11

@@ -1,6 +1,8 @@
 export {
   next,
   type Change,
+  type FailureReason,
+  type Processed,
   type Video,
   type VideoEvent,
   type VideoField,
