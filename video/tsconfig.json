@@ -1,0 +1,18 @@
+{
+  // Shipped as TypeScript and run by Node (the Action), esbuild (the Worker) and Vite (the Studio), so only
+  // erasable syntax, and relative imports name their .ts file.
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2023"],
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "types": ["node"]
+  },
+  "include": ["src/**/*.ts"]
+}

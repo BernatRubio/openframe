@@ -1,0 +1,26 @@
+{
+  "name": "video",
+  "private": true,
+  "type": "module",
+  "description": "The rules every part of the video pipeline shares (ADR-0003): the video's lifecycle, the Master limits, upload IDs, R2 keys and messages for the Designer.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./memory": "./src/memoryStore.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "check": "pnpm typecheck && pnpm test && prettier --check ."
+  },
+  "peerDependencies": {
+    "@sanity/client": "^8.17.0"
+  },
+  "devDependencies": {
+    "@sanity/client": "^8.18.0",
+    "groq-js": "^2.0.4",
+    "prettier": "^3.10.1",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
+    "@types/node": "^26.6.11"
+  }
+}
