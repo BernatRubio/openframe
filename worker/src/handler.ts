@@ -1,22 +1,20 @@
+import {checkMaster, isUploadId, masterKey, MAX_MASTER_BYTES, MESSAGES, newUploadId} from 'video'
 import type {AuthResult} from './auth'
-import {
-  MAX_MASTER_BYTES,
-  UPLOAD_ID,
-  isProblem,
-  masterKey,
-  parseUploadRequest,
-  tooLarge,
-} from './validate'
+
+/** The Worker's settings, as written in wrangler.jsonc. */
+export type Config = {
+  /** Comma-separated Studio origins allowed to call the Worker. */
+  allowedOrigins: string
+}
 
 /** Everything the handler needs from the outside world, so tests can fake it. */
 export type Deps = {
-  allowedOrigins: readonly string[]
   verifyUser: (authorization: string | null) => Promise<AuthResult>
   presignPut: (key: string, contentType: string) => Promise<string>
   /** The stored object's size, or null if it doesn't exist. */
   headObject: (key: string) => Promise<{size: number} | null>
   dispatch: (uploadId: string) => Promise<boolean>
-  newUploadId: () => string
+  newUploadId?: () => string
 }
 
 const COMPLETE = /^\/uploads\/([^/]+)\/complete$/
@@ -27,8 +25,8 @@ const COMPLETE = /^\/uploads\/([^/]+)\/complete$/
  *
  * Every request needs the Designer's Sanity token. Errors are {error}, written for the Designer.
  */
-export async function handle(request: Request, deps: Deps): Promise<Response> {
-  const cors = corsHeaders(request.headers.get('Origin'), deps.allowedOrigins)
+export async function handle(request: Request, config: Config, deps: Deps): Promise<Response> {
+  const cors = corsHeaders(request.headers.get('Origin'), config.allowedOrigins)
   const reply = (status: number, body?: object) =>
     new Response(body ? JSON.stringify(body) : null, {
       status,
@@ -47,21 +45,27 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
     if (!auth.ok) return reply(auth.status, {error: auth.error})
 
     if (!complete) {
-      const body = await request.json().catch(() => undefined)
-      const upload = parseUploadRequest(body)
-      if (isProblem(upload)) return reply(upload.status, {error: upload.error})
-
-      const uploadId = deps.newUploadId()
-      const url = await deps.presignPut(masterKey(uploadId), upload.contentType)
-      return reply(200, {uploadId, url, headers: {'Content-Type': upload.contentType}})
+      const body = (await request.json().catch(() => undefined)) as
+        {size?: unknown; contentType?: unknown} | undefined
+      if (typeof body?.size !== 'number' || typeof body.contentType !== 'string') {
+        return reply(400, {error: 'The upload request is incomplete.'})
+      }
+      // The same check the Studio ran: the Studio's word isn't proof.
+      const master = checkMaster({size: body.size, type: body.contentType})
+      if (!master.ok) {
+        return reply(body.size > MAX_MASTER_BYTES ? 413 : 400, {error: master.problem})
+      }
+      const uploadId = (deps.newUploadId ?? newUploadId)()
+      const url = await deps.presignPut(masterKey(uploadId), master.contentType)
+      return reply(200, {uploadId, url, headers: {'Content-Type': master.contentType}})
     }
 
     const uploadId = complete[1]
-    if (!UPLOAD_ID.test(uploadId)) return reply(400, {error: 'This upload ID isn’t valid.'})
+    if (!isUploadId(uploadId)) return reply(400, {error: 'This upload ID isn’t valid.'})
 
-    const master = await deps.headObject(masterKey(uploadId))
-    if (!master) return reply(404, {error: 'The upload didn’t reach storage. Upload it again.'})
-    if (master.size > MAX_MASTER_BYTES) return reply(413, {error: tooLarge})
+    const stored = await deps.headObject(masterKey(uploadId))
+    if (!stored) return reply(404, {error: 'The upload didn’t reach storage. Upload it again.'})
+    if (stored.size > MAX_MASTER_BYTES) return reply(413, {error: MESSAGES.tooLarge})
 
     if (!(await deps.dispatch(uploadId))) {
       return reply(502, {
@@ -77,7 +81,8 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
 }
 
 /** CORS for the Studio's origins only. Other origins get no CORS headers, so browsers block them. */
-export function corsHeaders(origin: string | null, allowed: readonly string[]): HeadersInit {
+function corsHeaders(origin: string | null, allowedOrigins: string): HeadersInit {
+  const allowed = allowedOrigins.split(',').map((o) => o.trim())
   if (!origin || !allowed.includes(origin)) return {Vary: 'Origin'}
   return {
     'Access-Control-Allow-Origin': origin,

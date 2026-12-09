@@ -269,6 +269,9 @@ importers:
       aws4fetch:
         specifier: ^1.0.20
         version: 1.0.20
+      video:
+        specifier: workspace:*
+        version: link:../video
     devDependencies:
       '@cloudflare/workers-types':
         specifier: ^5.20261203.1

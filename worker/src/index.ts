@@ -20,29 +20,31 @@ export interface Env {
 /** Hands the Studio upload URLs for Masters and starts the Action once they're stored (ADR-0003). */
 export default {
   fetch: (request, env) =>
-    handle(request, {
-      allowedOrigins: env.ALLOWED_ORIGINS.split(',').map((o) => o.trim()),
-      verifyUser: (authorization) => verifyUser(authorization, env.SANITY_PROJECT_ID),
-      presignPut: (key, contentType) =>
-        presignPut(
-          {
-            accountId: env.R2_ACCOUNT_ID,
-            bucket: env.R2_BUCKET,
-            accessKeyId: env.R2_ACCESS_KEY_ID,
-            secretAccessKey: env.R2_SECRET_ACCESS_KEY,
-          },
-          key,
-          contentType,
-        ),
-      headObject: async (key) => {
-        const object = await env.BUCKET.head(key)
-        return object && {size: object.size}
+    handle(
+      request,
+      {allowedOrigins: env.ALLOWED_ORIGINS},
+      {
+        verifyUser: (authorization) => verifyUser(authorization, env.SANITY_PROJECT_ID),
+        presignPut: (key, contentType) =>
+          presignPut(
+            {
+              accountId: env.R2_ACCOUNT_ID,
+              bucket: env.R2_BUCKET,
+              accessKeyId: env.R2_ACCESS_KEY_ID,
+              secretAccessKey: env.R2_SECRET_ACCESS_KEY,
+            },
+            key,
+            contentType,
+          ),
+        headObject: async (key) => {
+          const object = await env.BUCKET.head(key)
+          return object && {size: object.size}
+        },
+        dispatch: (uploadId) =>
+          dispatchVideo(uploadId, {
+            repository: env.GITHUB_REPOSITORY,
+            token: env.GITHUB_DISPATCH_TOKEN,
+          }),
       },
-      dispatch: (uploadId) =>
-        dispatchVideo(uploadId, {
-          repository: env.GITHUB_REPOSITORY,
-          token: env.GITHUB_DISPATCH_TOKEN,
-        }),
-      newUploadId: () => crypto.randomUUID(),
-    }),
+    ),
 } satisfies ExportedHandler<Env>
