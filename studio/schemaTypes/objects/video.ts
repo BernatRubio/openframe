@@ -2,14 +2,15 @@ import {PlayIcon} from '@sanity/icons/Play'
 import {defineArrayMember, defineField, defineType} from 'sanity'
 import {VideoInput} from '../../components/VideoInput'
 import {placementFields, placementFieldset, placementSubtitle} from '../fields'
-import {videoProblem, type VideoStatus} from '../rules'
+import type {Video, VideoField, VideoStatus} from 'video'
+import {videoProblem} from '../rules'
 
 export const VIDEO_STATUSES = [
   {title: 'Uploading', value: 'uploading'},
   {title: 'Processing', value: 'processing'},
   {title: 'Ready', value: 'ready'},
   {title: 'Failed', value: 'failed'},
-] as const
+] as const satisfies readonly {title: string; value: VideoStatus}[]
 
 /**
  * A video Visual Media. The video itself lives in R2, never in Sanity (ADR-0003).
@@ -28,21 +29,21 @@ export const video = defineType({
   fieldsets: [placementFieldset],
   fields: [
     defineField({
-      name: 'status',
+      name: 'status' satisfies VideoField,
       type: 'string',
       options: {list: [...VIDEO_STATUSES]},
       readOnly: true,
       hidden: true,
     }),
     defineField({
-      name: 'uploadId',
+      name: 'uploadId' satisfies VideoField,
       description: 'Names this upload in R2 and lets the pipeline find the video again.',
       type: 'string',
       readOnly: true,
       hidden: true,
     }),
     defineField({
-      name: 'sources',
+      name: 'sources' satisfies VideoField,
       description: 'Renditions, largest first.',
       type: 'array',
       of: [
@@ -60,28 +61,28 @@ export const video = defineType({
       hidden: true,
     }),
     defineField({
-      name: 'posterKey',
+      name: 'posterKey' satisfies VideoField,
       description: 'R2 object key of the frame the pipeline picked',
       type: 'string',
       readOnly: true,
       hidden: true,
     }),
     defineField({
-      name: 'duration',
+      name: 'duration' satisfies VideoField,
       description: 'Seconds',
       type: 'number',
       readOnly: true,
       hidden: true,
     }),
     defineField({
-      name: 'aspectRatio',
+      name: 'aspectRatio' satisfies VideoField,
       description: 'Width ÷ height',
       type: 'number',
       readOnly: true,
       hidden: true,
     }),
     defineField({
-      name: 'error',
+      name: 'error' satisfies VideoField,
       description: 'Why processing failed',
       type: 'text',
       readOnly: true,
@@ -98,8 +99,7 @@ export const video = defineType({
     ...placementFields,
     defineField({name: 'caption', title: 'Caption', type: 'caption'}),
   ],
-  validation: (rule) =>
-    rule.custom<{status?: VideoStatus}>((value) => videoProblem(value) ?? true).warning(),
+  validation: (rule) => rule.custom<Video>((value) => videoProblem(value) ?? true).warning(),
   preview: {
     select: {
       title: 'caption.title',

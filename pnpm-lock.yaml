@@ -226,6 +226,9 @@ importers:
       styled-components:
         specifier: ^6.7.0
         version: 6.7.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      video:
+        specifier: workspace:*
+        version: link:../video
     devDependencies:
       '@types/node':
         specifier: ^26.6.11

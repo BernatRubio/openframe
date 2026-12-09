@@ -1,7 +1,7 @@
-// Uploads Masters to R2 through the Worker (ADR-0003). It lives outside React so an upload keeps going when
-// the Designer leaves the video's form, and the input picks it up again when they come back.
+// Uploads a video's Master to R2 through the Worker (ADR-0003), recording each step on the video. It lives
+// outside React, so an upload keeps going, and its failure is still recorded, after the form is closed.
 
-import {videoWorkerUrl} from '../env'
+import {checkMaster, next, type Change, type VideoDocuments} from 'video'
 import type {LocalUpload} from './videoState'
 
 /** A failure with a message the Designer can act on. */
@@ -10,104 +10,102 @@ export class UploadError extends Error {}
 /** What the Worker hands out: where to PUT the Master, and the headers its signature requires. */
 export type UploadTicket = {uploadId: string; url: string; headers: Record<string, string>}
 
+/** The Worker and R2. Errors are UploadErrors, with a message the Designer can act on. */
+export type Transport = {
+  requestTicket: (token: string, size: number, contentType: string) => Promise<UploadTicket>
+  put: (
+    file: Blob,
+    ticket: UploadTicket,
+    onProgress: (loaded: number, total: number) => void,
+  ) => Promise<void>
+  complete: (token: string, uploadId: string) => Promise<void>
+}
+
+export type UploadContext = {
+  /** The Designer's Sanity session, which the Worker checks. */
+  token: string | undefined
+  /** Writes a change to the video through its form. Used once, to start the Upload. */
+  record: (change: Change) => void
+  /** Every later step is recorded by upload ID, wherever the video is. */
+  documents: VideoDocuments
+  transport: Transport
+  sleep?: (ms: number) => Promise<void>
+}
+
+// The form saves changes a moment after it's told to. A failure that comes sooner waits for that save, so
+// it lands on the video holding the Upload.
+const RECORD_ATTEMPTS = 10
+const RECORD_INTERVAL_MS = 1000
+
 const uploads = new Map<string, LocalUpload>()
 const listeners = new Set<() => void>()
 
 function report(upload: LocalUpload) {
   uploads.set(upload.uploadId, upload)
   for (const listener of listeners) listener()
-  guardUnload()
 }
 
+/** Calls `listener` whenever an upload in this window changes. Returns the unsubscribe function. */
 export function subscribe(listener: () => void) {
   listeners.add(listener)
   return () => void listeners.delete(listener)
 }
 
-/** The state of an upload started in this window, if any. Stable between changes, for useSyncExternalStore. */
+/** How an upload started in this window is going. Stable between changes, for useSyncExternalStore. */
 export const getUpload = (uploadId: string | undefined) =>
   uploadId ? uploads.get(uploadId) : undefined
 
-/** Asks the Worker for an upload URL. Nothing is stored yet. */
-export async function requestUpload(token: string, size: number, contentType: string) {
-  return (await callWorker('/uploads', token, {size, contentType})) as UploadTicket
-}
+export type Started = {problem: string} | {uploadId: string; finished: Promise<void>}
 
-/** Sends the Master, then asks the Worker to start processing. Progress is reported through getUpload. */
-export async function sendUpload(file: File, ticket: UploadTicket, token: string) {
-  const {uploadId} = ticket
+/**
+ * Starts uploading `file` as the video's Master. Resolves once the Upload is recorded on the video, or with
+ * a problem for the Designer if it can't start; the file itself goes on uploading in the background.
+ */
+export async function upload(file: File, context: UploadContext): Promise<Started> {
+  const master = checkMaster(file)
+  if (!master.ok) return {problem: master.problem}
+  const {token, transport} = context
+  if (!token) return {problem: 'Log out of the Studio and in again, then upload the video.'}
+
+  let ticket: UploadTicket
   try {
-    report({uploadId, phase: 'sending', loaded: 0, total: file.size})
-    await put(file, ticket, (loaded, total) => report({uploadId, phase: 'sending', loaded, total}))
-    report({uploadId, phase: 'starting'})
-    await callWorker(`/uploads/${uploadId}/complete`, token)
-    report({uploadId, phase: 'started'})
+    ticket = await transport.requestTicket(token, file.size, master.contentType)
   } catch (error) {
-    report({
-      uploadId,
-      phase: 'failed',
-      error: error instanceof UploadError ? error.message : 'The upload failed. Try again.',
-    })
-  }
-}
-
-async function callWorker(path: string, token: string, body?: object): Promise<unknown> {
-  if (!videoWorkerUrl) throw new UploadError('Video upload isn’t set up yet. Tell the Developer.')
-  let response: Response
-  try {
-    response = await fetch(`${videoWorkerUrl.replace(/\/+$/, '')}${path}`, {
-      method: 'POST',
-      headers: {Authorization: `Bearer ${token}`, 'Content-Type': 'application/json'},
-      body: JSON.stringify(body ?? {}),
-    })
-  } catch {
-    throw new UploadError('Couldn’t reach the upload service. Check your connection and try again.')
-  }
-  const data = (await response.json().catch(() => ({}))) as {error?: string}
-  if (!response.ok) {
-    throw new UploadError(data.error ?? `The upload service failed (HTTP ${response.status}).`)
-  }
-  return data
-}
-
-// XMLHttpRequest, because fetch can't report upload progress.
-function put(
-  file: File,
-  ticket: UploadTicket,
-  onProgress: (loaded: number, total: number) => void,
-) {
-  return new Promise<void>((resolve, reject) => {
-    const request = new XMLHttpRequest()
-    request.open('PUT', ticket.url)
-    for (const [name, value] of Object.entries(ticket.headers))
-      request.setRequestHeader(name, value)
-    let lastPercent = -1
-    request.upload.onprogress = (event) => {
-      if (!event.lengthComputable) return
-      // One update per percent is plenty, and keeps the form from re-rendering constantly.
-      const percent = Math.floor((event.loaded / event.total) * 100)
-      if (percent === lastPercent) return
-      lastPercent = percent
-      onProgress(event.loaded, event.total)
+    return {
+      problem: error instanceof UploadError ? error.message : 'Something went wrong. Try again.',
     }
-    request.onload = () =>
-      request.status >= 200 && request.status < 300
-        ? resolve()
-        : reject(new UploadError(`Storage refused the upload (HTTP ${request.status}). Try again.`))
-    request.onerror = () =>
-      reject(new UploadError('The upload was interrupted. Check your connection and try again.'))
-    request.send(file)
-  })
+  }
+  const {uploadId} = ticket
+  context.record(next({}, {type: 'uploadStarted', uploadId})!)
+  report({uploadId, phase: 'sending', loaded: 0, total: file.size})
+
+  const finished = (async () => {
+    try {
+      await transport.put(file, ticket, (loaded, total) =>
+        report({uploadId, phase: 'sending', loaded, total}),
+      )
+      report({uploadId, phase: 'starting'})
+      await transport.complete(token, uploadId)
+      report({uploadId, phase: 'started'})
+    } catch (error) {
+      const message = error instanceof UploadError ? error.message : 'The upload failed. Try again.'
+      report({uploadId, phase: 'failed', error: message})
+      await recordFailure(uploadId, message, context)
+    }
+  })()
+  return {uploadId, finished}
 }
 
-// Closing or reloading the tab would kill a running upload, so the browser asks first.
-const warn = (event: BeforeUnloadEvent) => event.preventDefault()
-let guarding = false
-
-function guardUnload() {
-  const running = [...uploads.values()].some((u) => u.phase === 'sending' || u.phase === 'starting')
-  if (running === guarding) return
-  guarding = running
-  if (running) window.addEventListener('beforeunload', warn)
-  else window.removeEventListener('beforeunload', warn)
+async function recordFailure(
+  uploadId: string,
+  error: string,
+  {documents, sleep = wait}: UploadContext,
+) {
+  for (let attempt = 1; attempt <= RECORD_ATTEMPTS; attempt++) {
+    const {holding} = await documents.apply({type: 'uploadFailed', uploadId, error})
+    if (holding > 0) return
+    await sleep(RECORD_INTERVAL_MS)
+  }
 }
+
+const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))

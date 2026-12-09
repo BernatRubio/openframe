@@ -1,15 +1,4 @@
-import type {VideoStatus} from '../schemaTypes/rules'
-
-/** What the video pipeline (ADR-0003) writes to a `video` object. Keys are R2 object keys, not URLs. */
-export type VideoValue = {
-  status?: VideoStatus
-  uploadId?: string
-  sources?: {_key?: string; key?: string; width?: number; height?: number}[]
-  posterKey?: string
-  duration?: number
-  aspectRatio?: number
-  error?: string
-}
+import type {Video} from 'video'
 
 /**
  * The public URL of an R2 object, or undefined when the bucket's address isn't configured or there's no key.
@@ -38,10 +27,7 @@ export type Display =
   | {kind: 'ready'}
   | {kind: 'failed'; error?: string}
 
-export function displayState(
-  stored: VideoValue | undefined,
-  local: LocalUpload | undefined,
-): Display {
+export function displayState(stored: Video | undefined, local: LocalUpload | undefined): Display {
   if (!stored?.status) return {kind: 'empty'}
   switch (stored.status) {
     case 'uploading': {
@@ -61,6 +47,3 @@ export function displayState(
       return {kind: stored.status}
   }
 }
-
-/** Fields of an earlier upload, cleared when a new file is chosen. The Designer's own `poster` stays. */
-export const PIPELINE_RESULT_FIELDS = ['sources', 'posterKey', 'duration', 'aspectRatio', 'error']

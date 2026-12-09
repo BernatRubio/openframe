@@ -1,93 +1,76 @@
 import {UploadIcon} from '@sanity/icons/Upload'
 import {Badge, Button, Card, Flex, Stack, Text} from '@sanity/ui'
-import {useEffect, useRef, useState, useSyncExternalStore} from 'react'
+import {useMemo, useRef, useState, useSyncExternalStore} from 'react'
 import {set, unset, useClient, type ObjectInputProps} from 'sanity'
-import {videoBaseUrl, videoWorkerUrl} from '../env'
-import {masterContentType, masterProblem} from '../schemaTypes/rules'
 import {
-  displayState,
-  PIPELINE_RESULT_FIELDS,
-  videoUrl,
-  type Display,
-  type VideoValue,
-} from './videoState'
-import {getUpload, requestUpload, sendUpload, subscribe, UploadError} from './videoUpload'
+  MASTER_EXTENSIONS,
+  PROCESSING_LIMIT_MINUTES,
+  sanityStore,
+  videoDocuments,
+  type Change,
+  type Video,
+} from 'video'
+import {videoBaseUrl, videoWorkerUrl} from '../env'
+import {displayState, videoUrl, type Display} from './videoState'
+import {getUpload, subscribe, upload} from './videoUpload'
+import {workerTransport} from './workerTransport'
 
-const TONES = {
-  empty: 'transparent',
-  sending: 'primary',
-  starting: 'primary',
-  processing: 'caution',
-  interrupted: 'caution',
-  ready: 'positive',
-  failed: 'critical',
-} as const
+const transport = workerTransport(videoWorkerUrl)
 
-const BADGES = {
-  empty: undefined,
-  sending: {text: 'uploading', tone: 'primary'},
-  starting: {text: 'uploading', tone: 'primary'},
-  processing: {text: 'processing', tone: 'caution'},
-  interrupted: {text: 'uploading', tone: 'caution'},
-  ready: {text: 'ready', tone: 'positive'},
-  failed: {text: 'failed', tone: 'critical'},
+// One tone per display state; the badge names the stored status in the Designer's words.
+const LOOK = {
+  empty: {tone: 'default', badge: undefined},
+  sending: {tone: 'primary', badge: 'uploading'},
+  starting: {tone: 'primary', badge: 'uploading'},
+  processing: {tone: 'caution', badge: 'processing'},
+  interrupted: {tone: 'caution', badge: 'uploading'},
+  ready: {tone: 'positive', badge: 'ready'},
+  failed: {tone: 'critical', badge: 'failed'},
 } as const
 
 /**
  * Uploads a video's Master and shows what the video pipeline (ADR-0003) has made of it, then the Designer's
  * own fields. The pipeline's fields are hidden in the schema and shown here instead.
  */
-export function VideoInput(props: ObjectInputProps<VideoValue>) {
+export function VideoInput(props: ObjectInputProps<Video>) {
   const {value, onChange, readOnly} = props
   const client = useClient({apiVersion: '2025-02-19'})
+  const documents = useMemo(() => videoDocuments(sanityStore(client)), [client])
   const local = useSyncExternalStore(subscribe, () => getUpload(value?.uploadId))
   const display = displayState(value, local)
   const [problem, setProblem] = useState<string>()
   const [requesting, setRequesting] = useState(false)
   const fileInput = useRef<HTMLInputElement>(null)
 
-  // An upload from this window failed: record it, so it doesn't look stuck to anyone else.
-  useEffect(() => {
-    if (local?.phase === 'failed' && value?.status === 'uploading') {
-      onChange([set('failed', ['status']), set(local.error, ['error'])])
-    }
-  }, [local, value?.status, onChange])
-
-  async function upload(file: File) {
+  async function choose(file: File) {
     setProblem(undefined)
-    const fileProblem = masterProblem(file)
-    if (fileProblem) return setProblem(fileProblem)
-    // The Worker checks who's asking with the Studio's own session (see auth in sanity.config.ts).
-    const token = client.config().token
-    if (!token) return setProblem('Log out of the Studio and in again, then upload the video.')
-
     setRequesting(true)
-    try {
-      const ticket = await requestUpload(token, file.size, masterContentType(file)!)
-      onChange([
-        set('uploading', ['status']),
-        set(ticket.uploadId, ['uploadId']),
-        ...PIPELINE_RESULT_FIELDS.map((field) => unset([field])),
-      ])
-      void sendUpload(file, ticket, token)
-    } catch (error) {
-      setProblem(error instanceof UploadError ? error.message : 'Something went wrong. Try again.')
-    } finally {
-      setRequesting(false)
-    }
+    const started = await upload(file, {
+      // The Worker checks who's asking with the Studio's own session (see auth in sanity.config.ts).
+      token: client.config().token,
+      record: (change: Change) =>
+        onChange([
+          ...Object.entries(change.set).map(([field, v]) => set(v, [field])),
+          ...change.unset.map((field) => unset([field])),
+        ]),
+      documents,
+      transport,
+    })
+    setRequesting(false)
+    if ('problem' in started) setProblem(started.problem)
   }
 
   const busy = requesting || display.kind === 'sending' || display.kind === 'starting'
   const urls = (value?.sources ?? []).map((s) => videoUrl(videoBaseUrl, s.key)).filter(Boolean)
-  const badge = BADGES[display.kind]
+  const {tone, badge} = LOOK[display.kind]
 
   return (
     <Stack gap={4}>
-      <Card padding={3} radius={2} tone={TONES[display.kind]} border>
+      <Card padding={3} radius={2} tone={tone} border>
         <Stack gap={3}>
           {badge && (
-            <Badge tone={badge.tone} style={{width: 'fit-content'}}>
-              {badge.text}
+            <Badge tone={tone} style={{width: 'fit-content'}}>
+              {badge}
             </Badge>
           )}
           <Status display={display} />
@@ -121,12 +104,12 @@ export function VideoInput(props: ObjectInputProps<VideoValue>) {
               <input
                 ref={fileInput}
                 type="file"
-                accept="video/*,.mov,.mp4,.m4v,.mkv"
+                accept={['video/*', ...MASTER_EXTENSIONS].join(',')}
                 hidden
                 onChange={(event) => {
                   const file = event.target.files?.[0]
                   event.target.value = ''
-                  if (file) void upload(file)
+                  if (file) void choose(file)
                 }}
               />
               {problem && (
@@ -171,8 +154,8 @@ function Status({display}: {display: Display}) {
     case 'processing':
       return (
         <Text size={1}>
-          Preparing the video for the web. This takes a few minutes. If it’s still processing after
-          30 minutes, upload it again.
+          Preparing the video for the web. This takes a few minutes. If it’s still processing after{' '}
+          {PROCESSING_LIMIT_MINUTES} minutes, upload it again.
         </Text>
       )
     case 'interrupted':

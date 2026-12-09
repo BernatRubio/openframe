@@ -3,9 +3,6 @@ import {
   bookProblem,
   formatPeriod,
   hasCaptionContent,
-  MAX_MASTER_BYTES,
-  masterContentType,
-  masterProblem,
   periodProblem,
   projectTypeProblem,
   slideshowProblem,
@@ -107,38 +104,5 @@ describe('projectTypeProblem', () => {
 
   it('flags a value that is no longer in the list', () => {
     expect(projectTypeProblem('retired-type', allowed)).toMatch(/no longer/)
-  })
-})
-
-describe('masterProblem', () => {
-  const file = (size: number, name = 'film.mov', type = 'video/quicktime') => ({name, size, type})
-
-  it('accepts a video up to exactly 5 GiB', () => {
-    expect(masterProblem(file(MAX_MASTER_BYTES))).toBeUndefined()
-  })
-
-  it('refuses a larger one, suggesting a lighter export', () => {
-    expect(masterProblem(file(MAX_MASTER_BYTES + 1))).toMatch(/ProRes 422 LT/)
-  })
-
-  it('refuses an empty file, or one that isn’t a video', () => {
-    expect(masterProblem(file(0))).toMatch(/empty/)
-    expect(masterProblem(file(10, 'still.png', 'image/png'))).toMatch(/isn’t a video/)
-  })
-})
-
-describe('masterContentType', () => {
-  it('uses the type the browser reports', () => {
-    expect(masterContentType({name: 'a.mp4', size: 1, type: 'video/MP4'})).toBe('video/mp4')
-  })
-
-  it('falls back on the extension when the browser doesn’t know', () => {
-    expect(masterContentType({name: 'Final.v2.MOV', size: 1, type: ''})).toBe('video/quicktime')
-    expect(masterContentType({name: 'cut.mkv', size: 1, type: ''})).toBe('video/x-matroska')
-  })
-
-  it('is undefined for anything else', () => {
-    expect(masterContentType({name: 'notes.txt', size: 1, type: 'text/plain'})).toBeUndefined()
-    expect(masterContentType({name: 'noextension', size: 1, type: ''})).toBeUndefined()
   })
 })
