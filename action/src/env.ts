@@ -16,6 +16,10 @@ export const sanityConfig = (env: Env) => ({
   projectId: required(env, 'SANITY_PROJECT_ID'),
   dataset: env.SANITY_DATASET || 'production',
   token: required(env, 'SANITY_API_TOKEN'),
+  // The video store sets its own API version and perspective. These two only keep the client from warning
+  // in the public log, and from ever reading the CDN, which lags behind writes.
+  apiVersion: '2025-02-19',
+  useCdn: false,
 })
 
 export const r2Config = (env: Env) => ({
