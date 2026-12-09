@@ -15,6 +15,10 @@ export default defineConfig({
   projectId,
   dataset,
 
+  // Keep the session token in the browser rather than in a cookie, so the video input can show it to the
+  // Worker, which checks who is uploading (ADR-0003). A cookie session would never reach the Worker.
+  auth: {loginMethod: 'token'},
+
   plugins: [
     structureTool({structure}),
     // GROQ playground, for the Developer to try the site's queries.

@@ -78,6 +78,40 @@ export function videoProblem(video: {status?: VideoStatus} | undefined) {
     : "This video isn't ready yet, so it won't appear on the site."
 }
 
+/** A single presigned PUT to R2 takes at most 5 GiB (ADR-0003). Twin of MAX_MASTER_BYTES in worker/src/validate.ts. */
+export const MAX_MASTER_BYTES = 5 * 1024 ** 3
+
+// Browsers don't always know a video's type (often for .mkv, sometimes for .mov), so the extension decides.
+const VIDEO_EXTENSIONS: Record<string, string> = {
+  mov: 'video/quicktime',
+  qt: 'video/quicktime',
+  mp4: 'video/mp4',
+  m4v: 'video/x-m4v',
+  mkv: 'video/x-matroska',
+  webm: 'video/webm',
+  avi: 'video/x-msvideo',
+}
+
+type FileLike = {name: string; size: number; type: string}
+
+/** The Content-Type to upload a Master with, or undefined if it doesn't look like a video. */
+export function masterContentType(file: FileLike) {
+  const type = file.type.toLowerCase()
+  if (/^video\/[a-z0-9][a-z0-9.+-]*$/.test(type)) return type
+  const extension = file.name.split('.').pop()?.toLowerCase() ?? ''
+  return VIDEO_EXTENSIONS[extension]
+}
+
+/** Checked before uploading, because an upload URL can't limit the size (ADR-0003). */
+export function masterProblem(file: FileLike) {
+  if (file.size === 0) return 'This file is empty.'
+  if (file.size > MAX_MASTER_BYTES) {
+    return 'This video is larger than 5.3 GB, the most that can be uploaded. Export it lighter, e.g. as ProRes 422 LT.'
+  }
+  if (!masterContentType(file)) return 'This file isn’t a video. Choose an exported .mov or .mp4.'
+  return undefined
+}
+
 export function projectTypeProblem(value: string | undefined, allowed: readonly string[]) {
   return value !== undefined && !allowed.includes(value)
     ? `"${value}" is no longer a Project type. Pick one from the list.`
