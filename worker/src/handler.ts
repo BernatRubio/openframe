@@ -46,7 +46,8 @@ export async function handle(request: Request, config: Config, deps: Deps): Prom
 
     if (!complete) {
       const body = (await request.json().catch(() => undefined)) as
-        {size?: unknown; contentType?: unknown} | undefined
+        | {size?: unknown; contentType?: unknown}
+        | undefined
       if (typeof body?.size !== 'number' || typeof body.contentType !== 'string') {
         return reply(400, {error: 'The upload request is incomplete.'})
       }

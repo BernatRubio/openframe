@@ -7,7 +7,7 @@
     "deploy": "wrangler deploy",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "check": "pnpm typecheck && pnpm test && prettier --check ."
+    "check": "pnpm typecheck && pnpm test"
   },
   "dependencies": {
     "video": "workspace:*",
@@ -15,7 +15,6 @@
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261203.1",
-    "prettier": "^3.10.1",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2",
     "wrangler": "~4.171.1"

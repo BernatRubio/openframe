@@ -9,8 +9,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "validate": "sanity schema validate",
-    "check": "pnpm typecheck && pnpm test && pnpm run \"/^(typegen:check|validate)$/\" && prettier --check .",
-    "format": "prettier --write .",
+    "check": "pnpm typecheck && pnpm test && pnpm run \"/^(typegen:check|validate)$/\"",
     "typegen": "sanity schema extract --force --path .sanity/schema.json && sanity typegen generate",
     "typegen:check": "mkdir -p .sanity && cp sanity.types.ts .sanity/sanity.types.before.ts && pnpm typegen && (diff -q .sanity/sanity.types.before.ts sanity.types.ts || (echo \"sanity.types.ts was out of date and has been regenerated: review and commit it.\" && exit 1))"
   },
@@ -30,7 +29,6 @@
     "@sanity/validation": "6.25.0",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
-    "prettier": "^3.10.1",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   }

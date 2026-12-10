@@ -42,6 +42,7 @@ pnpm install
 cp studio/.env.example studio/.env   # fill in the Sanity project ID
 pnpm studio                          # the Studio at http://localhost:3333
 pnpm test                            # every package's tests
+pnpm format                          # format the code (oxfmt)
 pnpm check                           # types, tests, schema and formatting
 ```
 
