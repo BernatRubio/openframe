@@ -7,4 +7,9 @@ export default defineCliConfig({
   studioHost: 'openframe',
   // Assigned by the first `sanity deploy`. Not a secret; without it every deploy asks for it.
   deployment: {appId: 'mnj2t858otf7bjctt42amqyy'},
+  typegen: {
+    path: './schemaTypes/**/*.ts',
+    schema: '.sanity/schema.json',
+    generates: './sanity.types.ts',
+  },
 })

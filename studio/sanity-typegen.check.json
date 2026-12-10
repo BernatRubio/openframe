@@ -1,5 +1,0 @@
-{
-  "path": "./schemaTypes/**/*.ts",
-  "schema": ".sanity/schema.json",
-  "generates": "./.sanity/sanity.types.ts"
-}
