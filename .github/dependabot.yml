@@ -1,0 +1,35 @@
+# Weekly update PRs for the pnpm workspace and the workflows' actions. Security updates are a repository setting
+# (Settings → Advanced Security) and don't wait for the cooldown.
+version: 2
+updates:
+  - package-ecosystem: npm # pnpm: reads pnpm-lock.yaml and every workspace package from the root
+    directory: /
+    schedule:
+      interval: weekly
+    # Wait a week after a release before proposing it, so a compromised or broken version is usually pulled first.
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: build
+      include: scope
+    groups:
+      # The Studio pins these to sanity's exact version, so they must move together.
+      sanity:
+        patterns: ['sanity', '@sanity/schema', '@sanity/validation', '@sanity/vision']
+      react:
+        patterns: ['react', 'react-dom', '@types/react']
+      minor-and-patch:
+        patterns: ['*']
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: ci
+    groups:
+      actions:
+        patterns: ['*']
