@@ -9,13 +9,26 @@ const schema = createSchema({name: 'default', types: schemaTypes})
 // Custom rules only run with a client. None of ours queries, so it never answers.
 const client = {withConfig: () => client, fetch: async () => null, config: () => ({})}
 
-/** The messages Sanity shows for a document, at exactly `path` (e.g. "book" or "jobs[0].period"). */
+/**
+ * The messages Sanity shows for a document, at exactly `path` (e.g. "book" or "jobs[0].period"). Fails if any
+ * check couldn't run, e.g. a rule that throws: it would leave a message on its own path, which a test about
+ * another path wouldn't see.
+ */
 async function messagesAt(document: Record<string, unknown>, path: string, level?: string) {
-  const {markers} = await validateDocument({
+  const {markers, complete} = await validateDocument({
     document: {_id: 'd1', _rev: 'r', _createdAt: '', _updatedAt: '', ...document} as SanityDocument,
     schema: schema as never,
     client: client as never,
+    // Whether referenced assets exist, and are of the right type, is Sanity's check against the real dataset,
+    // not one of our rules: here every reference exists, and its type isn't looked up. (Asking the client
+    // would also make Sanity wait 250 ms per document to batch the lookups.)
+    getDocumentExists: async () => true,
+    validateReferenceTypes: false,
   })
+  expect(
+    complete,
+    `Validation was inconclusive:\n${markers.map((m) => `${pathText(m.path)}: ${m.message}`).join('\n')}`,
+  ).toBe(true)
   return markers
     .filter((m) => pathText(m.path) === path && (!level || m.level === level))
     .map((m) => m.message)
