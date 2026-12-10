@@ -2,8 +2,11 @@
 # types, and formatting.
 name: Check
 
+# A pull request checks its merge with main, so pushes only need checking on main itself; running on every branch
+# push too would check each PR twice. A branch without a PR isn't checked: run `pnpm check` locally.
 on:
   push:
+    branches: [main]
   pull_request:
 
 permissions:
