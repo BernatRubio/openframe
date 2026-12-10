@@ -82,7 +82,7 @@ export async function handle(request: Request, config: Config, deps: Deps): Prom
 }
 
 /** CORS for the Studio's origins only. Other origins get no CORS headers, so browsers block them. */
-function corsHeaders(origin: string | null, allowedOrigins: string): HeadersInit {
+function corsHeaders(origin: string | null, allowedOrigins: string): Record<string, string> {
   const allowed = allowedOrigins.split(',').map((o) => o.trim())
   if (!origin || !allowed.includes(origin)) return {Vary: 'Origin'}
   return {
