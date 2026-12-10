@@ -41,6 +41,7 @@ You need Node 24 and pnpm. The video tests also need ffmpeg; without it they're 
 pnpm install
 cp studio/.env.example studio/.env   # fill in the Sanity project ID
 pnpm studio                          # the Studio at http://localhost:3333
+pnpm test                            # every package's tests
 pnpm check                           # types, tests, schema and formatting
 ```
 
