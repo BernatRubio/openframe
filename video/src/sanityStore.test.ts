@@ -2,6 +2,7 @@ import {createClient, type SanityClient} from '@sanity/client'
 import {evaluate, parse} from 'groq-js'
 import {describe, expect, it} from 'vitest'
 import {sanityStore} from './index.ts'
+import type {StoreClient} from './sanityStore.ts'
 
 const ID = '3b241101-e2bb-4255-8caf-4136c566a962'
 
@@ -46,9 +47,11 @@ function offlineClient({commitError}: {commitError?: object} = {}) {
     }) as typeof transaction.commit
     return transaction
   }) as SanityClient['transaction']
+  // Typed as the interface, not cast to the class: a client from another copy of @sanity/client is just as
+  // foreign to a `SanityClient` parameter as this object is. `configured` is a real client, so its fit is checked too.
   const client = {
     withConfig: (config: object) => (configs.push(config), configured),
-  } as unknown as SanityClient
+  } satisfies StoreClient
   return {client, configs, committed}
 }
 

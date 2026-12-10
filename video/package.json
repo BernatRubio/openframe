@@ -12,9 +12,6 @@
     "test": "vitest run",
     "check": "pnpm typecheck && pnpm test"
   },
-  "peerDependencies": {
-    "@sanity/client": "^8.17.0"
-  },
   "devDependencies": {
     "@sanity/client": "^8.18.0",
     "groq-js": "^2.0.4",
