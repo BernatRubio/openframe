@@ -1,0 +1,30 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "import", "vitest"],
+  "categories": {"correctness": "error"},
+  // Rules that need types (tsgolint) read each package's own tsconfig.json.
+  "options": {"typeAware": true},
+  "ignorePatterns": ["studio/sanity.types.ts"],
+  "rules": {
+    // The async rules: the Worker, the Action and the Studio's uploads are all promise code.
+    "typescript/no-floating-promises": "error",
+    "typescript/no-misused-promises": "error",
+    "typescript/await-thenable": "error",
+    "typescript/unbound-method": "error",
+    "typescript/no-misused-spread": "error",
+    // tsc doesn't report these (noUnusedLocals is off).
+    "eslint/no-unused-vars": "error",
+    // The tests group ffmpeg's flags with spreads (`...['-f', 'lavfi']`) so they read as pairs.
+    "unicorn/no-useless-spread": "off",
+    // `void` marks deliberate discards: a compile-time check in video.ts, a Promise<void> in workerTransport.ts.
+    "typescript/no-meaningless-void-operator": "off",
+    // Style only: vi.fn() infers its type from the implementation.
+    "vitest/require-mock-type-parameters": "off"
+  },
+  "overrides": [
+    {
+      "files": ["studio/**/*.tsx"],
+      "plugins": ["react"]
+    }
+  ]
+}

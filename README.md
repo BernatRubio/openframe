@@ -43,7 +43,7 @@ cp studio/.env.example studio/.env   # fill in the Sanity project ID
 pnpm studio                          # the Studio at http://localhost:3333
 pnpm test                            # every package's tests
 pnpm format                          # format the code (oxfmt)
-pnpm check                           # types, tests, schema and formatting
+pnpm check                           # formatting, lint, types, tests and schema
 ```
 
 Setting up the Sanity project, Cloudflare and the credentials for the first time is described in [`docs/setup.md`](docs/setup.md). Deploying, and what to do when a video fails, are in [`docs/operations.md`](docs/operations.md).
