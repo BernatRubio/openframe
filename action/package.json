@@ -10,7 +10,7 @@
     "encode-local": "node scripts/encode-local.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "check": "pnpm typecheck && pnpm test && prettier --check ."
+    "check": "pnpm typecheck && pnpm test"
   },
   "dependencies": {
     "video": "workspace:*",
@@ -19,7 +19,6 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
-    "prettier": "^3.10.1",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   }

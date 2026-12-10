@@ -46,7 +46,8 @@ export async function handle(request: Request, config: Config, deps: Deps): Prom
 
     if (!complete) {
       const body = (await request.json().catch(() => undefined)) as
-        {size?: unknown; contentType?: unknown} | undefined
+        | {size?: unknown; contentType?: unknown}
+        | undefined
       if (typeof body?.size !== 'number' || typeof body.contentType !== 'string') {
         return reply(400, {error: 'The upload request is incomplete.'})
       }
@@ -81,7 +82,7 @@ export async function handle(request: Request, config: Config, deps: Deps): Prom
 }
 
 /** CORS for the Studio's origins only. Other origins get no CORS headers, so browsers block them. */
-function corsHeaders(origin: string | null, allowedOrigins: string): HeadersInit {
+function corsHeaders(origin: string | null, allowedOrigins: string): Record<string, string> {
   const allowed = allowedOrigins.split(',').map((o) => o.trim())
   if (!origin || !allowed.includes(origin)) return {Vary: 'Origin'}
   return {

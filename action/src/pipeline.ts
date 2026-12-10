@@ -30,7 +30,7 @@ const FIND_INTERVAL_MS = 15_000
 
 /** Turns an Upload's Master into Renditions and a Poster, and records them on its videos (ADR-0003). */
 export async function processUpload(uploadId: string, deps: Deps): Promise<Outcome> {
-  const {documents, storage, folder, log} = deps
+  const {storage, log} = deps
 
   if (!(await start(uploadId, deps))) {
     log('No document holds this Upload. Deleting its Master.')

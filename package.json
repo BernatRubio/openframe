@@ -5,6 +5,15 @@
   "packageManager": "pnpm@12.21.0",
   "scripts": {
     "studio": "pnpm --filter studio dev",
-    "check": "pnpm -r check"
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "lint": "oxlint",
+    "test": "pnpm -r test",
+    "check": "pnpm format:check && pnpm lint && pnpm -r check"
+  },
+  "devDependencies": {
+    "oxfmt": "0.82.0",
+    "oxlint": "1.97.0",
+    "oxlint-tsgolint": "7.0.2009"
   }
 }
