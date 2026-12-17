@@ -14,9 +14,9 @@
     "typegen:check": "mkdir -p .sanity && cp sanity.types.ts .sanity/sanity.types.before.ts && pnpm typegen && (diff -q .sanity/sanity.types.before.ts sanity.types.ts || (echo \"sanity.types.ts was out of date and has been regenerated: review and commit it.\" && exit 1))"
   },
   "dependencies": {
-    "@sanity/icons": "^5.4.0",
-    "@sanity/orderable-document-list": "^3.0.0",
-    "@sanity/ui": "^4.4.14",
+    "@sanity/icons": "^5.4.1",
+    "@sanity/orderable-document-list": "^3.0.2",
+    "@sanity/ui": "^4.4.16",
     "@sanity/vision": "^6.27.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
