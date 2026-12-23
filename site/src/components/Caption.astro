@@ -1,0 +1,35 @@
+---
+import type {Caption} from 'studio/types'
+import Credits from './Credits.astro'
+import Links from './Links.astro'
+
+interface Props {
+  caption: Caption
+}
+
+const {title, description, year, location, credits, links} = Astro.props.caption
+---
+
+<figcaption>
+  {title && <p class="title">{title}</p>}
+  {description && <p class="description">{description}</p>}
+  {location && <p>{location}</p>}
+  {year && <p>{year}</p>}
+  <Credits credits={credits} />
+  <Links links={links} />
+</figcaption>
+
+<style>
+  figcaption {
+    max-width: 65ch;
+    margin-top: 8px;
+  }
+
+  .title {
+    font-weight: 700;
+  }
+
+  .description {
+    white-space: pre-line;
+  }
+</style>

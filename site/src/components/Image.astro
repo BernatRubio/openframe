@@ -1,0 +1,32 @@
+---
+import {croppedSize, type SiteImage} from '../media.ts'
+import {imageUrl, srcset} from '../urls.ts'
+
+interface Props {
+  image: SiteImage
+  /** How wide it's shown, as in the HTML `sizes` attribute. */
+  sizes: string
+}
+
+const {image, sizes} = Astro.props
+---
+
+<img
+  src={imageUrl(image, 1200)}
+  srcset={srcset(image)}
+  sizes={sizes}
+  {...croppedSize(image)}
+  alt={image.alt ?? ''}
+  loading="lazy"
+  decoding="async"
+  style={image.lqip && `background-image: url(${image.lqip})`}
+/>
+
+<style>
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: var(--empty) center / cover;
+  }
+</style>

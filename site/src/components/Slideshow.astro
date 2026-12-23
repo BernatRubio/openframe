@@ -1,0 +1,103 @@
+---
+import type {SiteImage} from '../media.ts'
+import Image from './Image.astro'
+
+interface Props {
+  images: SiteImage[]
+  /** The first image's. The others fit inside it, so the page doesn't move between images. */
+  ratio: number
+  sizes: string
+}
+
+const {images, ratio, sizes} = Astro.props
+---
+
+{/* Swiped on touch screens. The buttons and arrow keys scroll the same strip. */}
+<site-slideshow>
+  <ul tabindex="0" aria-label="Slideshow" style={`aspect-ratio: ${ratio}`}>
+    {
+      images.map((image) => (
+        <li>
+          <Image image={image} sizes={sizes} />
+        </li>
+      ))
+    }
+  </ul>
+  {
+    images.length > 1 && (
+      <p>
+        <button type="button" data-step="-1">
+          Previous
+        </button>
+        <button type="button" data-step="1">
+          Next
+        </button>
+      </p>
+    )
+  }
+</site-slideshow>
+
+<script>
+  customElements.define(
+    'site-slideshow',
+    class extends HTMLElement {
+      connectedCallback() {
+        const strip = this.querySelector('ul')!
+        this.addEventListener('click', ({target}) => {
+          const step = target instanceof HTMLElement && Number(target.dataset.step)
+          if (step) strip.scrollBy({left: step * strip.clientWidth})
+        })
+      }
+    },
+  )
+</script>
+
+<style>
+  site-slideshow {
+    display: block;
+  }
+
+  ul {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  li {
+    flex: 0 0 100%;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  /* The placeholder would show around images that don't fill the strip. */
+  li > :global(img) {
+    height: 100%;
+    object-fit: contain;
+    background: none !important;
+  }
+
+  p {
+    display: flex;
+    gap: var(--gap);
+  }
+
+  button {
+    min-height: 44px;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  button:hover {
+    text-decoration: underline;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    ul {
+      scroll-behavior: smooth;
+    }
+  }
+</style>

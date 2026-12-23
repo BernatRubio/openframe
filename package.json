@@ -5,6 +5,7 @@
   "packageManager": "pnpm@12.21.0",
   "scripts": {
     "studio": "pnpm --filter studio dev",
+    "site": "pnpm --filter site dev",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "lint": "oxlint",

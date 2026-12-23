@@ -1,0 +1,27 @@
+---
+import ShuffledMedia from '../components/ShuffledMedia.astro'
+import Layout from '../layouts/Layout.astro'
+import {mediaOf} from '../media.ts'
+import {getProjects} from '../sanity.ts'
+
+const items = (await getProjects()).flatMap((project) =>
+  mediaOf(project)
+    .filter((media) => media.showOnHomepage)
+    .map((media) => ({title: project.title, slug: project.slug, media})),
+)
+---
+
+<Layout>
+  <div class="work">
+    <h1 class="visually-hidden">Selected work</h1>
+    <ShuffledMedia items={items} layout="grid" />
+  </div>
+</Layout>
+
+<style>
+  @media (min-width: 900px) {
+    .work {
+      grid-column: 3 / span 8;
+    }
+  }
+</style>

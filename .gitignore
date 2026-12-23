@@ -4,6 +4,7 @@
 node_modules
 dist
 .sanity
+.astro
 .wrangler
 .dev.vars
 .env

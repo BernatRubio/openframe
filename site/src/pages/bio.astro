@@ -1,0 +1,107 @@
+---
+import {toHTML} from '@portabletext/to-html'
+import {formatPeriod} from 'studio/period'
+import Image from '../components/Image.astro'
+import Layout from '../layouts/Layout.astro'
+import {getCv} from '../sanity.ts'
+
+const cv = await getCv()
+const contact = cv?.contact
+/** "https://www.instagram.com/name/" → "@name" */
+const handle = (url: string) => `@${new URL(url).pathname.split('/')[1]}`
+---
+
+<Layout title="Bio">
+  <h1 class="visually-hidden">Bio</h1>
+
+  <div class="aside stack">
+    {cv?.image && <Image image={cv.image} sizes="(min-width: 900px) 25vw, 100vw" />}
+    {
+      contact && (
+        <section>
+          <h2>Contact</h2>
+          <ul>
+            {contact.email && (
+              <li>
+                <a href={`mailto:${contact.email}`}>{contact.email}</a>
+              </li>
+            )}
+            {contact.instagram?.map((url) => (
+              <li>
+                <a href={url}>Instagram {handle(url)}</a>
+              </li>
+            ))}
+            {contact.linkedin && (
+              <li>
+                <a href={contact.linkedin}>LinkedIn</a>
+              </li>
+            )}
+          </ul>
+        </section>
+      )
+    }
+  </div>
+
+  <div class="middle sections">
+    {cv?.bio && <div class="prose" set:html={toHTML(cv.bio)} />}
+
+    {
+      cv?.jobs && cv.jobs.length > 0 && (
+        <section class="stack">
+          <h2>Jobs</h2>
+          {cv.jobs.map((job) => (
+            <article>
+              <h3>{job.title}</h3>
+              <p>{job.company}</p>
+              {job.location && <p>{job.location}</p>}
+              <p class="period">{formatPeriod(job.period)}</p>
+              {job.bullets && (
+                <ul class="bullets">
+                  {job.bullets.map((bullet) => (
+                    <li>{bullet}</li>
+                  ))}
+                </ul>
+              )}
+            </article>
+          ))}
+        </section>
+      )
+    }
+
+    {
+      cv?.education && cv.education.length > 0 && (
+        <section class="stack">
+          <h2>Education</h2>
+          {cv.education.map((education) => (
+            <article>
+              <h3>{education.title}</h3>
+              <p>{education.institution}</p>
+              <p class="period">{formatPeriod(education.period)}</p>
+            </article>
+          ))}
+        </section>
+      )
+    }
+  </div>
+</Layout>
+
+<style>
+  .sections {
+    display: grid;
+    gap: calc(var(--gap) * 3);
+    align-content: start;
+  }
+
+  article {
+    max-width: 65ch;
+  }
+
+  .period {
+    color: var(--quiet);
+  }
+
+  .bullets {
+    padding-left: 1.2em;
+    list-style: disc;
+  }
+</style>

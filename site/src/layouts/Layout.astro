@@ -1,0 +1,210 @@
+---
+import {Font} from 'astro:assets'
+import {getDisciplines} from '../sanity.ts'
+
+interface Props {
+  title?: string
+  /** The Disciplines this page belongs to, underlined in the menu. */
+  disciplineIds?: string[] | null
+}
+
+// Until the Designer's name is decided.
+const SITE_NAME = 'openframe'
+
+const {title, disciplineIds} = Astro.props
+const menu = (await getDisciplines()).filter((discipline) => discipline.showInMenu)
+const path = Astro.url.pathname.replace(/\/$/, '')
+// "page" is the page itself; "true" is a Discipline the current Project belongs to.
+const current = (href: string, isParent = false) =>
+  path === href ? 'page' : isParent ? 'true' : undefined
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title ? `${title} | ${SITE_NAME}` : SITE_NAME}</title>
+    <Font cssVariable="--font" />
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+    <nav aria-label="Menu">
+      <a href="/" aria-current={current('')}>{SITE_NAME}</a>
+      {
+        menu.map(({_id, name, slug}) => (
+          <a
+            href={`/disciplines/${slug}`}
+            aria-current={current(`/disciplines/${slug}`, disciplineIds?.includes(_id))}
+          >
+            {name}
+          </a>
+        ))
+      }
+      <a href="/bio" aria-current={current('/bio')}>Bio</a>
+    </nav>
+    <main id="content" tabindex="-1">
+      <slot />
+    </main>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --page: #ffffff;
+    --ink: #000000;
+    --quiet: #666666;
+    --empty: #f0f0f0;
+    --gap: 16px;
+  }
+
+  *,
+  ::before,
+  ::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* One type size everywhere: hierarchy comes from position, weight and space. */
+  body {
+    background: var(--page);
+    color: var(--ink);
+    font: 500 1rem/1.35 var(--font);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font: inherit;
+    font-weight: 700;
+  }
+
+  ul {
+    list-style: none;
+  }
+
+  a {
+    color: inherit;
+    text-underline-offset: 0.2em;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  main:focus {
+    outline: none;
+  }
+
+  .skip:not(:focus),
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .skip:focus {
+    position: fixed;
+    z-index: 1;
+    top: var(--gap);
+    left: var(--gap);
+    background: var(--page);
+  }
+
+  nav {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: var(--gap);
+    font-weight: 700;
+  }
+
+  nav a {
+    text-decoration: none;
+  }
+
+  nav a[aria-current]:not([href='/']),
+  nav a:hover {
+    text-decoration: underline;
+  }
+
+  @media (pointer: coarse) {
+    nav {
+      gap: 0;
+    }
+
+    nav a {
+      display: flex;
+      align-items: center;
+      min-width: 44px;
+      min-height: 44px;
+    }
+  }
+
+  main {
+    display: grid;
+    gap: calc(var(--gap) * 2) var(--gap);
+    padding: var(--gap);
+  }
+
+  main > * {
+    min-width: 0;
+  }
+
+  /* Paragraphs from the Designer's text. */
+  .prose {
+    max-width: 65ch;
+    overflow-wrap: break-word;
+  }
+
+  .prose p + p {
+    margin-top: 1.35em;
+  }
+
+  .stack {
+    display: grid;
+    gap: var(--gap);
+    align-content: start;
+  }
+
+  @media (min-width: 900px) {
+    body {
+      font-size: 0.9375rem;
+    }
+
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 25%;
+      max-height: 100vh;
+      overflow-y: auto;
+    }
+
+    main {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+
+    .middle {
+      grid-column: 4 / span 6;
+    }
+
+    /* The Project's details, in view while its media scrolls. */
+    .aside {
+      grid-column: 10 / span 3;
+      grid-row: 1;
+      position: sticky;
+      top: var(--gap);
+      align-self: start;
+      max-height: calc(100vh - var(--gap) * 2);
+      overflow-y: auto;
+    }
+  }
+</style>
