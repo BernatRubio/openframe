@@ -14,7 +14,6 @@ export type Deps = {
   /** The stored object's size, or null if it doesn't exist. */
   headObject: (key: string) => Promise<{size: number} | null>
   dispatch: (uploadId: string) => Promise<boolean>
-  newUploadId?: () => string
 }
 
 const COMPLETE = /^\/uploads\/([^/]+)\/complete$/
@@ -56,7 +55,7 @@ export async function handle(request: Request, config: Config, deps: Deps): Prom
       if (!master.ok) {
         return reply(body.size > MAX_MASTER_BYTES ? 413 : 400, {error: master.problem})
       }
-      const uploadId = (deps.newUploadId ?? newUploadId)()
+      const uploadId = newUploadId()
       const url = await deps.presignPut(masterKey(uploadId), master.contentType)
       return reply(200, {uploadId, url, headers: {'Content-Type': master.contentType}})
     }

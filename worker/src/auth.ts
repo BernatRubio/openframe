@@ -18,6 +18,9 @@ export async function verifyUser(
   const response = await fetchFn(`https://${projectId}.api.sanity.io/v2021-06-07/users/me`, {
     headers: {Authorization: `Bearer ${token}`},
   })
+  // Sanity's trouble, not the session's: the handler answers "try again".
+  if (response.status === 429 || response.status >= 500)
+    throw new Error(`Sanity answered with HTTP ${response.status}`)
   if (!response.ok) return {ok: false, status: 401, error: SIGN_IN_AGAIN}
 
   // Sanity answers {} with 200 for a token it doesn't recognise.

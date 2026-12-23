@@ -5,16 +5,10 @@ const MIN_YEAR = 1900
 const maxYear = () => new Date().getFullYear() + 1
 
 /** A year-only date (see ADR-0006). */
-export const yearField = ({
-  name = 'year',
-  title = 'Year',
-  description,
-  required = false,
-}: {name?: string; title?: string; description?: string; required?: boolean} = {}) =>
+export const yearField = ({required = false} = {}) =>
   defineField({
-    name,
-    title,
-    description,
+    name: 'year',
+    title: 'Year',
     type: 'number',
     validation: (rule) => {
       const year = rule.integer().min(MIN_YEAR).max(maxYear())

@@ -35,6 +35,23 @@ describe('uploadFailed', () => {
   })
 })
 
+describe('uploadSent', () => {
+  const sent = {type: 'uploadSent', uploadId: ID} as const
+
+  it('shows a sent video as processing before the Action picks it up', () => {
+    expect(next({status: 'uploading', uploadId: ID}, sent)).toEqual({
+      set: {status: 'processing'},
+      unset: [],
+    })
+  })
+
+  it('changes nothing once the Action has reported', () => {
+    for (const status of ['processing', 'ready', 'failed'] as const) {
+      expect(next({status, uploadId: ID}, sent)).toBeUndefined()
+    }
+  })
+})
+
 describe('processingStarted', () => {
   const started = {type: 'processingStarted', uploadId: ID} as const
 

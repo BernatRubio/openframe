@@ -37,7 +37,7 @@ export function displayState(stored: Video | undefined, local: LocalUpload | und
         return {kind: 'sending', progress: local.total > 0 ? local.loaded / local.total : 0}
       }
       if (local.phase === 'starting') return {kind: 'starting'}
-      // Uploaded, and the Action was asked to start: it sets `processing` itself once it does.
+      // Uploaded, and the Action was asked to start: `processing` is about to be stored.
       if (local.phase === 'started') return {kind: 'processing'}
       return {kind: 'failed', error: local.error}
     }

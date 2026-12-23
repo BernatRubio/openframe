@@ -24,6 +24,8 @@ export type VideoEvent =
   | {type: 'uploadStarted'; uploadId: string}
   /** The Studio couldn't send the file. `error` says why, for the Designer. */
   | {type: 'uploadFailed'; uploadId: string; error: string}
+  /** The Studio sent the file and the Worker asked the Action to process it. */
+  | {type: 'uploadSent'; uploadId: string}
   /** The Action picked the Upload up: on first run, or when the Developer retries a failed one. */
   | {type: 'processingStarted'; uploadId: string}
   /** The Action stored the Renditions and the Poster. */
@@ -65,6 +67,9 @@ export function next(video: Video, event: VideoEvent): Change | undefined {
       return video.status === 'uploading'
         ? {set: {status: 'failed', error: event.error}, unset: []}
         : undefined
+    case 'uploadSent':
+      // Only from `uploading`: recorded late, it must not undo what the Action has already reported.
+      return video.status === 'uploading' ? {set: {status: 'processing'}, unset: []} : undefined
     case 'processingStarted':
       return video.status === 'uploading' || video.status === 'failed'
         ? {set: {status: 'processing'}, unset: ['error']}

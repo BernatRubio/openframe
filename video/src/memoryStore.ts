@@ -1,5 +1,4 @@
 // A VideoStore over documents in memory, for tests. It reads and writes the same shape Sanity stores.
-import {applyChange} from './change.ts'
 import type {Video} from './lifecycle.ts'
 import type {VideoStore} from './store.ts'
 
@@ -30,7 +29,9 @@ export function memoryStore(
         const doc = byId.get(w.id)!
         for (const {key, change} of w.videos) {
           const item = doc.visualMedia?.find((i) => i._key === key)
-          if (item) applyChange(item, change)
+          if (!item) continue
+          for (const field of change.unset) delete item[field]
+          Object.assign(item, structuredClone(change.set))
         }
         doc._rev = `w${++revisions}`
       }

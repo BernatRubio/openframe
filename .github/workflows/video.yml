@@ -1,7 +1,8 @@
 # Turns an uploaded Master into Renditions and a Poster (ADR-0003). Started by the Worker once a Master is in
 # R2, or by hand to retry an upload whose Master is still there (masters/ is emptied after 2 days).
 #
-# This repo is public, so this log is public: never print a secret, a presigned URL or a token.
+# This repo is public, so this log is public: never print a secret, a presigned URL, a token or an upload ID.
+# The ID is the only thing keeping an unpublished video's files private.
 name: Video
 
 on:
@@ -26,12 +27,15 @@ jobs:
     # Twin of PROCESSING_LIMIT_MINUTES in video/src/messages.ts, which the Studio's hint is built from.
     timeout-minutes: 50
     env:
-      # From the dispatch payload, so untrusted: only ever read from the environment, and checked to be a UUID
-      # before use. Never write it into a `run:` script with ${{ }}.
-      UPLOAD_ID: ${{ github.event.client_payload.uploadId || inputs.uploadId }}
       SANITY_PROJECT_ID: ${{ vars.SANITY_PROJECT_ID }}
       SANITY_API_TOKEN: ${{ secrets.SANITY_API_TOKEN }}
     steps:
+      # Must come first, and UPLOAD_ID must stay off the job's `env`: GitHub prints a step's environment in the
+      # log, and only hides values registered before it.
+      - name: Hide the upload ID from the log
+        run: >-
+          jq -r '.client_payload.uploadId // .inputs.uploadId | strings
+          | select(test("^[0-9a-f-]{36}$")) | "::add-mask::" + .' "$GITHUB_EVENT_PATH"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -49,6 +53,9 @@ jobs:
         timeout-minutes: 40
         run: node action/src/main.ts
         env:
+          # From the dispatch payload, so untrusted: only ever read from the environment, and checked to be a
+          # UUID before use. Never write it into a `run:` script with ${{ }}.
+          UPLOAD_ID: ${{ github.event.client_payload.uploadId || inputs.uploadId }}
           R2_ACCOUNT_ID: ${{ vars.R2_ACCOUNT_ID }}
           R2_BUCKET: ${{ vars.R2_BUCKET }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
@@ -59,3 +66,5 @@ jobs:
       - name: Mark the video as failed
         if: (failure() || cancelled()) && steps.install.outcome == 'success'
         run: node action/src/fail.ts
+        env:
+          UPLOAD_ID: ${{ github.event.client_payload.uploadId || inputs.uploadId }}

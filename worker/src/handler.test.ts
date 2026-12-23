@@ -1,3 +1,4 @@
+import {isUploadId} from 'video'
 import {describe, expect, it, vi} from 'vitest'
 import {handle, type Config, type Deps} from './handler'
 
@@ -13,7 +14,6 @@ function fakeDeps(overrides: Partial<Deps> = {}): Deps {
     presignPut: vi.fn(async (key: string) => `https://r2.example/${key}?X-Amz-Signature=sig`),
     headObject: vi.fn(async () => ({size: 1000})),
     dispatch: vi.fn(async () => true),
-    newUploadId: () => ID,
     ...overrides,
   }
 }
@@ -34,12 +34,14 @@ describe('POST /uploads', () => {
       deps,
     )
     expect(response.status).toBe(200)
-    expect(await response.json()).toEqual({
-      uploadId: ID,
-      url: `https://r2.example/masters/${ID}?X-Amz-Signature=sig`,
+    const ticket = (await response.json()) as {uploadId: string}
+    expect(isUploadId(ticket.uploadId)).toBe(true)
+    expect(ticket).toEqual({
+      uploadId: ticket.uploadId,
+      url: `https://r2.example/masters/${ticket.uploadId}?X-Amz-Signature=sig`,
       headers: {'Content-Type': 'video/mp4'},
     })
-    expect(deps.presignPut).toHaveBeenCalledWith(`masters/${ID}`, 'video/mp4')
+    expect(deps.presignPut).toHaveBeenCalledWith(`masters/${ticket.uploadId}`, 'video/mp4')
     expect(response.headers.get('Access-Control-Allow-Origin')).toBe(STUDIO)
   })
 
