@@ -1,7 +1,7 @@
 // Uploads a video's Master to R2 through the Worker (ADR-0003), recording each step on the video. It lives
 // outside React, so an upload keeps going, and its failure is still recorded, after the form is closed.
 
-import {checkMaster, next, type Change, type VideoDocuments} from 'video'
+import {checkMaster, next, type Change, type VideoDocuments, type VideoEvent} from 'video'
 import type {LocalUpload} from './videoState'
 
 /** A failure with a message the Designer can act on. */
@@ -32,10 +32,14 @@ export type UploadContext = {
   sleep?: (ms: number) => Promise<void>
 }
 
-// The form saves changes a moment after it's told to. A failure that comes sooner waits for that save, so
-// it lands on the video holding the Upload.
+// The form saves changes a moment after it's told to. A step that comes sooner waits for that save, so it lands
+// on the video holding the Upload. Errors are retried too: a failed upload often means the connection is down.
 const RECORD_ATTEMPTS = 10
 const RECORD_INTERVAL_MS = 1000
+
+// Asking again is much cheaper than sending the file again, and safe: the Action handles repeated requests.
+const COMPLETE_ATTEMPTS = 3
+const COMPLETE_INTERVAL_MS = 2000
 
 const uploads = new Map<string, LocalUpload>()
 const listeners = new Set<() => void>()
@@ -85,25 +89,34 @@ export async function upload(file: File, context: UploadContext): Promise<Starte
         report({uploadId, phase: 'sending', loaded, total}),
       )
       report({uploadId, phase: 'starting'})
-      await transport.complete(token, uploadId)
+      await complete(token, uploadId, context)
       report({uploadId, phase: 'started'})
+      await recordStep({type: 'uploadSent', uploadId}, context)
     } catch (error) {
       const message = error instanceof UploadError ? error.message : 'The upload failed. Try again.'
       report({uploadId, phase: 'failed', error: message})
-      await recordFailure(uploadId, message, context)
+      await recordStep({type: 'uploadFailed', uploadId, error: message}, context)
     }
   })()
   return {uploadId, finished}
 }
 
-async function recordFailure(
-  uploadId: string,
-  error: string,
-  {documents, sleep = wait}: UploadContext,
-) {
+async function complete(token: string, uploadId: string, {transport, sleep = wait}: UploadContext) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await transport.complete(token, uploadId)
+    } catch (error) {
+      if (attempt >= COMPLETE_ATTEMPTS) throw error
+    }
+    await sleep(COMPLETE_INTERVAL_MS)
+  }
+}
+
+/** Never rejects: if it can't be recorded, the video keeps its last status. */
+async function recordStep(event: VideoEvent, {documents, sleep = wait}: UploadContext) {
   for (let attempt = 1; attempt <= RECORD_ATTEMPTS; attempt++) {
-    const {holding} = await documents.apply({type: 'uploadFailed', uploadId, error})
-    if (holding > 0) return
+    const applied = await documents.apply(event).catch(() => undefined)
+    if (applied && applied.holding > 0) return
     await sleep(RECORD_INTERVAL_MS)
   }
 }

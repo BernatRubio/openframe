@@ -74,7 +74,8 @@ describe('upload', () => {
 
     expect(transport.requestTicket).toHaveBeenCalledWith('session-token', 8, 'video/quicktime')
     expect(statusWhenSent).toBe('uploading')
-    expect(video()).toMatchObject({status: 'uploading', uploadId: ID})
+    // Stored, so a reload before the Action starts doesn't look like an interrupted upload.
+    expect(video()).toMatchObject({status: 'processing', uploadId: ID})
     expect(transport.complete).toHaveBeenCalledWith('session-token', ID)
     expect(getUpload(ID)).toEqual({uploadId: ID, phase: 'started'})
   })
@@ -106,6 +107,31 @@ describe('upload', () => {
       phase: 'failed',
       error: 'The upload was interrupted.',
     })
+  })
+
+  it('keeps trying to record a failure while the connection is down', async () => {
+    const {context, transport, video} = world()
+    vi.mocked(transport.put).mockRejectedValue(new UploadError('The upload was interrupted.'))
+    vi.spyOn(context.documents, 'apply')
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockRejectedValueOnce(new Error('offline'))
+
+    const started = await upload(file(8), context)
+    if (!('finished' in started)) throw new Error(started.problem)
+    await started.finished
+    expect(video()).toMatchObject({status: 'failed', error: 'The upload was interrupted.'})
+  })
+
+  it('asks the Worker again, rather than failing a file that was already sent', async () => {
+    const {context, transport, video} = world()
+    vi.mocked(transport.complete).mockRejectedValueOnce(new UploadError('Couldn’t reach it.'))
+
+    const started = await upload(file(8), context)
+    if (!('finished' in started)) throw new Error(started.problem)
+    await started.finished
+    expect(transport.put).toHaveBeenCalledTimes(1)
+    expect(transport.complete).toHaveBeenCalledTimes(2)
+    expect(video()).toMatchObject({status: 'processing'})
   })
 
   it('waits for the form to save the Upload before recording its failure', async () => {
