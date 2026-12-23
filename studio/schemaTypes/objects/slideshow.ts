@@ -1,5 +1,5 @@
 import {defineArrayMember, defineField, defineType} from 'sanity'
-import {altField, placementFields, placementFieldset} from '../fields'
+import {EMPTY_IMAGE, altField, placementFields, placementFieldset} from '../fields'
 import type {Slideshow} from '../../sanity.types'
 import {hasCaptionContent} from './caption'
 
@@ -21,7 +21,14 @@ export const slideshow = defineType({
       name: 'images',
       title: 'Images',
       type: 'array',
-      of: [defineArrayMember({type: 'image', options: {hotspot: true}, fields: [altField]})],
+      of: [
+        defineArrayMember({
+          type: 'image',
+          options: {hotspot: true},
+          fields: [altField],
+          validation: (rule) => rule.assetRequired().error(EMPTY_IMAGE),
+        }),
+      ],
       options: {layout: 'grid'},
     }),
     ...placementFields,

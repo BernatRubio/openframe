@@ -124,6 +124,13 @@ export type SanityFileAssetReference = {
   [internalGroqTypeReferenceTo]?: "sanity.fileAsset";
 };
 
+export type DisciplineReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "discipline";
+};
+
 export type Book = {
   _type: "book";
   pdf?: {
@@ -131,8 +138,11 @@ export type Book = {
     media?: unknown;
     _type: "file";
   };
-  showInGallery?: boolean;
+  showInDiscipline?: boolean;
   showOnHomepage?: boolean;
+  onlyInDisciplines?: Array<{
+    _key: string;
+  } & DisciplineReference>;
   caption?: Caption;
 };
 
@@ -147,8 +157,11 @@ export type Slideshow = {
     _type: "image";
     _key: string;
   }>;
-  showInGallery?: boolean;
+  showInDiscipline?: boolean;
   showOnHomepage?: boolean;
+  onlyInDisciplines?: Array<{
+    _key: string;
+  } & DisciplineReference>;
   caption?: Caption;
 };
 
@@ -174,8 +187,11 @@ export type Video = {
     crop?: SanityImageCrop;
     _type: "image";
   };
-  showInGallery?: boolean;
+  showInDiscipline?: boolean;
   showOnHomepage?: boolean;
+  onlyInDisciplines?: Array<{
+    _key: string;
+  } & DisciplineReference>;
   caption?: Caption;
 };
 
@@ -227,6 +243,7 @@ export type Discipline = {
   _rev: string;
   name?: string;
   slug?: Slug;
+  showInMenu?: boolean;
   orderRank?: string;
 };
 
@@ -234,13 +251,6 @@ export type Slug = {
   _type: "slug";
   current?: string;
   source?: string;
-};
-
-export type DisciplineReference = {
-  _ref: string;
-  _type: "reference";
-  _weak?: boolean;
-  [internalGroqTypeReferenceTo]?: "discipline";
 };
 
 export type Project = {
@@ -265,8 +275,11 @@ export type Project = {
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
     alt?: string;
-    showInGallery?: boolean;
+    showInDiscipline?: boolean;
     showOnHomepage?: boolean;
+    onlyInDisciplines?: Array<{
+      _key: string;
+    } & DisciplineReference>;
     caption?: Caption;
     _type: "image";
     _key: string;
@@ -409,5 +422,152 @@ export type Geopoint = {
   alt?: number;
 };
 
-export type AllSanitySchemaTypes = RichText | Link | Credit | Caption | Contact | Period | Education | Job | ProjectReference | SanityImageAssetReference | Manifesto | SanityFileAssetReference | Book | Slideshow | Video | Cv | SanityImageCrop | SanityImageHotspot | Discipline | Slug | DisciplineReference | Project | SanityReleaseMetadata | SystemRelease | SanityImagePaletteSwatch | SanityImagePalette | SanityImageDimensions | SanityImageMetadata | SanityFileAsset | SanityAssetSourceData | SanityImageAsset | Geopoint;
+export type AllSanitySchemaTypes = RichText | Link | Credit | Caption | Contact | Period | Education | Job | ProjectReference | SanityImageAssetReference | Manifesto | SanityFileAssetReference | DisciplineReference | Book | Slideshow | Video | Cv | SanityImageCrop | SanityImageHotspot | Discipline | Slug | Project | SanityReleaseMetadata | SystemRelease | SanityImagePaletteSwatch | SanityImagePalette | SanityImageDimensions | SanityImageMetadata | SanityFileAsset | SanityAssetSourceData | SanityImageAsset | Geopoint;
+
+// Source: ../site/src/sanity.ts
+// Variable: disciplinesQuery
+// Query: *[_type == "discipline"] | order(orderRank) {    _id,    "name": coalesce(name, "Untitled"),    "slug": coalesce(slug.current, _id),    showInMenu  }
+export type DisciplinesQueryResult = Array<{
+  _id: string;
+  name: string | "Untitled";
+  slug: string;
+  showInMenu: boolean | null;
+}>;
+
+// Source: ../site/src/sanity.ts
+// Variable: projectsQuery
+// Query: *[_type == "project"] | order(orderRank) {    "title": coalesce(title, "Untitled"),    "slug": coalesce(slug.current, _id),    year,    type,    credits,    "disciplineIds": disciplines[]._ref,    visualMedia[]{      _key, _type, caption, showInDiscipline, showOnHomepage, "onlyIn": onlyInDisciplines[]._ref,      status, aspectRatio, sources, posterKey, poster{  asset, crop, hotspot, alt,  "dimensions": asset->metadata.dimensions{width, height},  "lqip": select(asset->metadata.isOpaque => asset->metadata.lqip)},        asset, crop, hotspot, alt,  "dimensions": asset->metadata.dimensions{width, height},  "lqip": select(asset->metadata.isOpaque => asset->metadata.lqip)    },    slideshow{      caption, showInDiscipline, showOnHomepage, "onlyIn": onlyInDisciplines[]._ref,      images[defined(asset)]{_key,   asset, crop, hotspot, alt,  "dimensions": asset->metadata.dimensions{width, height},  "lqip": select(asset->metadata.isOpaque => asset->metadata.lqip)}    },    book{caption, showInDiscipline, showOnHomepage, "onlyIn": onlyInDisciplines[]._ref, "hasPdf": defined(pdf.asset)},    manifesto{text, image{  asset, crop, hotspot, alt,  "dimensions": asset->metadata.dimensions{width, height},  "lqip": select(asset->metadata.isOpaque => asset->metadata.lqip)}},    references  }
+export type ProjectsQueryResult = Array<{
+  title: string | "Untitled";
+  slug: string;
+  year: number | null;
+  type: "commission" | "exhibition" | "film" | "installation" | "performance" | "publication" | "research" | null;
+  credits: Array<{
+    _key: string;
+  } & Credit> | null;
+  disciplineIds: Array<string> | null;
+  visualMedia: Array<{
+    _key: string;
+    _type: "image";
+    caption: Caption | null;
+    showInDiscipline: boolean | null;
+    showOnHomepage: boolean | null;
+    onlyIn: Array<string> | null;
+    status: null;
+    aspectRatio: null;
+    sources: null;
+    posterKey: null;
+    poster: null;
+    asset: SanityImageAssetReference | null;
+    crop: SanityImageCrop | null;
+    hotspot: SanityImageHotspot | null;
+    alt: string | null;
+    dimensions: {
+      width: number | null;
+      height: number | null;
+    } | null;
+    lqip: string | null;
+  } | {
+    _key: string;
+    _type: "video";
+    caption: Caption | null;
+    showInDiscipline: boolean | null;
+    showOnHomepage: boolean | null;
+    onlyIn: Array<string> | null;
+    status: "failed" | "processing" | "ready" | "uploading" | null;
+    aspectRatio: number | null;
+    sources: Array<{
+      key?: string;
+      width?: number;
+      height?: number;
+      _type: "rendition";
+      _key: string;
+    }> | null;
+    posterKey: string | null;
+    poster: {
+      asset: SanityImageAssetReference | null;
+      crop: SanityImageCrop | null;
+      hotspot: SanityImageHotspot | null;
+      alt: null;
+      dimensions: {
+        width: number | null;
+        height: number | null;
+      } | null;
+      lqip: string | null;
+    } | null;
+    asset: null;
+    crop: null;
+    hotspot: null;
+    alt: null;
+    dimensions: null;
+    lqip: null;
+  }> | null;
+  slideshow: {
+    caption: Caption | null;
+    showInDiscipline: boolean | null;
+    showOnHomepage: boolean | null;
+    onlyIn: Array<string> | null;
+    images: Array<{
+      _key: string;
+      asset: SanityImageAssetReference;
+      crop: SanityImageCrop | null;
+      hotspot: SanityImageHotspot | null;
+      alt: string | null;
+      dimensions: {
+        width: number | null;
+        height: number | null;
+      } | null;
+      lqip: string | null;
+    }> | null;
+  } | null;
+  book: {
+    caption: Caption | null;
+    showInDiscipline: boolean | null;
+    showOnHomepage: boolean | null;
+    onlyIn: Array<string> | null;
+    hasPdf: false | true;
+  } | null;
+  manifesto: {
+    text: RichText | null;
+    image: {
+      asset: SanityImageAssetReference | null;
+      crop: SanityImageCrop | null;
+      hotspot: SanityImageHotspot | null;
+      alt: string | null;
+      dimensions: {
+        width: number | null;
+        height: number | null;
+      } | null;
+      lqip: string | null;
+    } | null;
+  } | null;
+  references: Array<{
+    _key: string;
+  } & ProjectReference> | null;
+}>;
+
+// Source: ../site/src/sanity.ts
+// Variable: cvQuery
+// Query: *[_type == "cv"][0] {    bio, jobs, education, contact,    image{  asset, crop, hotspot, alt,  "dimensions": asset->metadata.dimensions{width, height},  "lqip": select(asset->metadata.isOpaque => asset->metadata.lqip)}  }
+export type CvQueryResult = {
+  bio: RichText | null;
+  jobs: Array<{
+    _key: string;
+  } & Job> | null;
+  education: Array<{
+    _key: string;
+  } & Education> | null;
+  contact: Contact | null;
+  image: {
+    asset: SanityImageAssetReference;
+    crop: SanityImageCrop | null;
+    hotspot: SanityImageHotspot | null;
+    alt: string | null;
+    dimensions: {
+      width: number | null;
+      height: number | null;
+    } | null;
+    lqip: string | null;
+  } | null;
+} | null;
 

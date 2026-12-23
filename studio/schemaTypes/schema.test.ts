@@ -105,6 +105,23 @@ describe('Project type', () => {
   })
 })
 
+describe('Images in a list', () => {
+  const empty = [{_type: 'image', _key: 'i1'}]
+  const uploaded = [{_type: 'image', _key: 'i1', asset: {_ref: 'image-1-1x1-jpg'}}]
+  const refusal = [expect.stringMatching(/has no image/)]
+
+  it('refuses an entry without a file in the Visual Media', async () => {
+    expect(await messagesAt(project({visualMedia: empty}), 'visualMedia[i1]')).toEqual(refusal)
+    expect(await messagesAt(project({visualMedia: uploaded}), 'visualMedia[i1]')).toEqual([])
+  })
+
+  it('refuses one in a Slideshow', async () => {
+    const inSlideshow = (images: object[]) => project({slideshow: {_type: 'slideshow', images}})
+    expect(await messagesAt(inSlideshow(empty), 'slideshow.images[i1]')).toEqual(refusal)
+    expect(await messagesAt(inSlideshow(uploaded), 'slideshow.images[i1]')).toEqual([])
+  })
+})
+
 describe('Video', () => {
   const withVideo = (video: object) =>
     project({visualMedia: [{_type: 'video', _key: 'v1', ...video}]})

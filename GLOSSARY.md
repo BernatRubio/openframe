@@ -42,13 +42,17 @@ _Avoid_: Carousel, gallery
 A Project's publication, supplied as a PDF and presented as pages you can flip.
 _Avoid_: Llibre, album, PDF, flipbook
 
-**Gallery**:
-A page showing the Visual Media, Slideshows and Books from all Projects that the Designer chose to show there.
-_Avoid_: Archive, index, portfolio
-
 **Homepage**:
-The site's front page, showing the Visual Media, Slideshows and Books the Designer chose for it.
-_Avoid_: Landing page, home, front page
+The site's front page, showing the Visual Media, Slideshows and Books the Designer chose for it from all Projects, in a random order.
+_Avoid_: Landing page, home, front page, gallery
+
+**Discipline section**:
+A Discipline's page, showing the Visual Media, Slideshows and Books the Designer chose for it from that Discipline's Projects, in a random order. In a Project with several Disciplines, each can be limited to some of them.
+_Avoid_: Category page, gallery
+
+**Menu**:
+The list of links on every page: the Disciplines the Designer chose to show, then Bio, which opens the CV.
+_Avoid_: Navigation, sidebar, header
 
 **Reference**:
 An external source a Project draws on, with a description and links.
