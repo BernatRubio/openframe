@@ -1,4 +1,5 @@
 import {UploadIcon} from '@sanity/icons/Upload'
+import {createImageUrlBuilder} from '@sanity/image-url'
 import {Badge, Button, Card, Flex, Stack, Text} from '@sanity/ui'
 import {useMemo, useRef, useState, useSyncExternalStore} from 'react'
 import {set, unset, useClient, type ObjectInputProps} from 'sanity'
@@ -11,6 +12,7 @@ import {
   type Video,
 } from 'video'
 import {videoBaseUrl, videoWorkerUrl} from '../env'
+import type {Video as StoredVideo} from '../sanity.types'
 import {displayState, videoUrl, type Display} from './videoState'
 import {getUpload, subscribe, upload} from './videoUpload'
 import {workerTransport} from './workerTransport'
@@ -32,7 +34,7 @@ const LOOK = {
  * Uploads a video's Master and shows what the video pipeline (ADR-0003) has made of it, then the Designer's
  * own fields. The pipeline's fields are hidden in the schema and shown here instead.
  */
-export function VideoInput(props: ObjectInputProps<Video>) {
+export function VideoInput(props: ObjectInputProps<Video & Pick<StoredVideo, 'poster'>>) {
   const {value, onChange, readOnly} = props
   const client = useClient({apiVersion: '2025-02-19'})
   const documents = useMemo(() => videoDocuments(sanityStore(client)), [client])
@@ -62,6 +64,10 @@ export function VideoInput(props: ObjectInputProps<Video>) {
 
   const busy = requesting || display.kind === 'sending' || display.kind === 'starting'
   const urls = (value?.sources ?? []).map((s) => videoUrl(videoBaseUrl, s.key)).filter(Boolean)
+  // The Designer's own Poster replaces the automatic one, as it will on the site (ADR-0003).
+  const poster = value?.poster?.asset
+    ? createImageUrlBuilder(client).image(value.poster).width(1280).fit('max').url()
+    : videoUrl(videoBaseUrl, value?.posterKey)
   const {tone, badge} = LOOK[display.kind]
 
   return (
@@ -79,7 +85,7 @@ export function VideoInput(props: ObjectInputProps<Video>) {
               <video
                 controls
                 preload="metadata"
-                poster={videoUrl(videoBaseUrl, value?.posterKey)}
+                poster={poster}
                 style={{width: '100%', maxHeight: 360, background: 'black'}}
               >
                 {urls.map((url) => (
