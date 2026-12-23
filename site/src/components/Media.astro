@@ -1,0 +1,60 @@
+---
+import type {Media} from '../media.ts'
+import {imageUrl, r2Url} from '../urls.ts'
+import Image from './Image.astro'
+import Slideshow from './Slideshow.astro'
+
+interface Props {
+  media: Media
+  title: string
+}
+
+const {media, title} = Astro.props
+const sizes = '(min-width: 900px) 50vw, 100vw'
+---
+
+{media.kind === 'image' && <Image image={media.image} sizes={sizes} />}
+{media.kind === 'slideshow' && <Slideshow images={media.images} ratio={media.ratio} sizes={sizes} />}
+{media.kind === 'book' && <div class="box">{title}, book</div>}
+{
+  media.kind === 'video' && (
+    <video
+      controls
+      playsinline
+      preload="none"
+      aria-label={media.caption?.title ?? title}
+      poster={
+        media.poster?.asset
+          ? imageUrl(media.poster, 1600)
+          : media.posterKey
+            ? r2Url(media.posterKey)
+            : undefined
+      }
+      style={`aspect-ratio: ${media.ratio}`}
+    >
+      {/* Largest first. Phones skip to the smallest. */}
+      {media.sources.map((key, i) => (
+        <source
+          src={r2Url(key)}
+          type="video/mp4"
+          media={i < media.sources.length - 1 ? '(min-width: 900px)' : undefined}
+        />
+      ))}
+    </video>
+  )
+}
+
+<style>
+  .box {
+    aspect-ratio: 3 / 4;
+    padding: 8px;
+    background: var(--empty);
+    color: var(--quiet);
+  }
+
+  video {
+    display: block;
+    width: 100%;
+    background: var(--empty);
+  }
+</style>

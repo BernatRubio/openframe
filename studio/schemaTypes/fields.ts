@@ -1,4 +1,5 @@
-import {defineField, type FieldDefinition} from 'sanity'
+import {defineArrayMember, defineField, type FieldDefinition} from 'sanity'
+import {DisciplinesInput} from '../components/DisciplinesInput'
 
 const MIN_YEAR = 1900
 // Read when the Studio loads, so next year is allowed for upcoming work.
@@ -44,8 +45,8 @@ export const yearMonthField = ({
   })
 
 /**
- * Where a piece of media appears beyond its Project. Off unless the Designer turns it on,
- * so a missing value means off.
+ * Where a piece of media appears beyond its Project. New media starts with both on. A missing value still means
+ * off, as the Studio shows it.
  */
 export const placementFieldset = {
   name: 'placement',
@@ -55,24 +56,36 @@ export const placementFieldset = {
 
 export const placementFields = [
   defineField({
-    name: 'showInGallery',
-    title: 'Show in Gallery',
+    name: 'showInDiscipline',
+    title: 'Show in Discipline section',
     type: 'boolean',
     fieldset: 'placement',
-    initialValue: false,
+    initialValue: true,
   }),
   defineField({
     name: 'showOnHomepage',
     title: 'Show on Homepage',
     type: 'boolean',
     fieldset: 'placement',
-    initialValue: false,
+    initialValue: true,
+  }),
+  // Empty means all of the Project's Disciplines (see placement.ts).
+  defineField({
+    name: 'onlyInDisciplines',
+    title: 'Which Discipline sections',
+    type: 'array',
+    fieldset: 'placement',
+    of: [defineArrayMember({type: 'reference', to: [{type: 'discipline'}]})],
+    components: {input: DisciplinesInput},
+    // There's only something to choose when the Project has several.
+    hidden: ({document, parent}) =>
+      !parent?.showInDiscipline || ((document?.disciplines as unknown[])?.length ?? 0) < 2,
   }),
 ]
 
-/** "Gallery · Homepage", for a preview subtitle. Undefined when shown in neither. */
-export const placementSubtitle = (showInGallery?: boolean, showOnHomepage?: boolean) =>
-  [showInGallery && 'Gallery', showOnHomepage && 'Homepage'].filter(Boolean).join(' · ') ||
+/** "Discipline · Homepage", for a preview subtitle. Undefined when shown in neither. */
+export const placementSubtitle = (showInDiscipline?: boolean, showOnHomepage?: boolean) =>
+  [showInDiscipline && 'Discipline', showOnHomepage && 'Homepage'].filter(Boolean).join(' · ') ||
   undefined
 
 /** Alt text is content too: the Designer knows best what an image shows. */
@@ -83,6 +96,9 @@ export const altField = defineField({
   description:
     'Describes the image for people who can’t see it, and for search engines. Leave empty if it’s purely decorative.',
 })
+
+/** For images in a list, where an entry can be left without a file. */
+export const EMPTY_IMAGE = 'This entry has no image. Add one, or remove the entry.'
 
 /** An image the Designer uploads at full resolution, with a hotspot for cropping (ADR-0001). */
 export const imageField = (

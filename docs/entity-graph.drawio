@@ -5,10 +5,13 @@
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
         <mxCell id="discipline" parent="1" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;rounded=0;" value="Discipline" vertex="1">
-          <mxGeometry height="56" width="190" x="40" y="200" as="geometry" />
+          <mxGeometry height="82" width="190" x="40" y="200" as="geometry" />
         </mxCell>
         <mxCell id="discipline-0" parent="discipline" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;rotatable=0;html=1;" value="type" vertex="1">
           <mxGeometry height="26" width="190" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="discipline-menu" parent="discipline" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;rotatable=0;html=1;" value="show in menu" vertex="1">
+          <mxGeometry height="26" width="190" y="56" as="geometry" />
         </mxCell>
         <mxCell id="project" parent="1" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;rounded=0;" value="Project" vertex="1">
           <mxGeometry height="134" width="190" x="320" y="160" as="geometry" />
@@ -28,7 +31,7 @@
         <mxCell id="visualMedia" parent="1" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;rounded=0;" value="VisualMedia" vertex="1">
           <mxGeometry height="56" width="190" x="620" y="40" as="geometry" />
         </mxCell>
-        <mxCell id="visualMedia-placement" parent="visualMedia" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;rotatable=0;html=1;" value="show in Gallery / Homepage" vertex="1">
+        <mxCell id="visualMedia-placement" parent="visualMedia" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;rotatable=0;html=1;" value="show in Discipline / Homepage" vertex="1">
           <mxGeometry height="26" width="190" y="30" as="geometry" />
         </mxCell>
         <mxCell id="manifesto" parent="1" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;rounded=0;" value="Manifesto" vertex="1">
@@ -45,13 +48,13 @@
         <mxCell id="slideshow" parent="1" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;rounded=0;" value="Slideshow" vertex="1">
           <mxGeometry height="56" width="190" x="620" y="240" as="geometry" />
         </mxCell>
-        <mxCell id="slideshow-placement" parent="slideshow" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;rotatable=0;html=1;" value="show in Gallery / Homepage" vertex="1">
+        <mxCell id="slideshow-placement" parent="slideshow" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;rotatable=0;html=1;" value="show in Discipline / Homepage" vertex="1">
           <mxGeometry height="26" width="190" y="30" as="geometry" />
         </mxCell>
         <mxCell id="book" parent="1" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;rounded=0;" value="Book" vertex="1">
           <mxGeometry height="56" width="190" x="620" y="330" as="geometry" />
         </mxCell>
-        <mxCell id="book-placement" parent="book" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;rotatable=0;html=1;" value="show in Gallery / Homepage" vertex="1">
+        <mxCell id="book-placement" parent="book" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;rotatable=0;html=1;" value="show in Discipline / Homepage" vertex="1">
           <mxGeometry height="26" width="190" y="30" as="geometry" />
         </mxCell>
         <mxCell id="reference" parent="1" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;rounded=0;" value="Reference" vertex="1">

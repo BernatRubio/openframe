@@ -26,6 +26,13 @@ export const discipline = defineType({
       options: {source: 'name'},
       validation: (rule) => rule.required(),
     }),
+    defineField({
+      name: 'showInMenu',
+      title: 'Show in menu',
+      type: 'boolean',
+      description: 'Lists this Discipline in the site’s menu, in the order set here in the Studio.',
+      initialValue: false,
+    }),
     orderRankField({type: 'discipline'}),
   ],
   preview: {select: {title: 'name'}},

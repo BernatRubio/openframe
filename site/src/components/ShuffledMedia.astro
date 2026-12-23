@@ -1,0 +1,101 @@
+---
+import type {Media} from '../media.ts'
+import {r2Url} from '../urls.ts'
+import Image from './Image.astro'
+
+interface Props {
+  items: {title: string; slug: string; media: Media}[]
+  /** "grid" has three columns of the same width, two on phones; "column" has one. */
+  layout: 'grid' | 'column'
+}
+
+const {items, layout} = Astro.props
+
+/** The still image that stands for a piece of media: a video shows its Poster, a Slideshow its first image. */
+const stillOf = (media: Media) =>
+  media.kind === 'image'
+    ? media.image
+    : media.kind === 'slideshow'
+      ? media.images[0]
+      : media.kind === 'video' && media.poster?.asset
+        ? media.poster
+        : undefined
+
+const sizes =
+  layout === 'grid' ? '(min-width: 900px) 22vw, 50vw' : '(min-width: 900px) 50vw, 100vw'
+---
+
+{
+  items.length === 0 ? (
+    <p>No work here yet.</p>
+  ) : (
+    <ul class={layout}>
+      {items.map(({title, slug, media}) => {
+        const still = stillOf(media)
+        return (
+          <li style={`--ratio: ${media.ratio}`}>
+            <a href={`/projects/${slug}`} aria-label={`${title}, ${media.kind}`}>
+              {still ? (
+                <Image image={still} sizes={sizes} />
+              ) : media.kind === 'video' && media.posterKey ? (
+                <img src={r2Url(media.posterKey)} alt="" loading="lazy" decoding="async" />
+              ) : (
+                <span>
+                  {title}, {media.kind}
+                </span>
+              )}
+            </a>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+<script is:inline>
+  // Runs before the list is painted, so nothing jumps. Without JavaScript the Studio order stays.
+  {
+    const list = document.currentScript.previousElementSibling
+    for (let left = list.children.length; left > 0; left--) {
+      list.append(list.children[Math.floor(Math.random() * left)])
+    }
+  }
+</script>
+
+<style>
+  ul {
+    display: grid;
+    align-items: start;
+    gap: var(--gap);
+  }
+
+  a {
+    display: block;
+    aspect-ratio: var(--ratio);
+    overflow: hidden;
+    background: var(--empty);
+    text-decoration: none;
+  }
+
+  a > :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  span {
+    display: block;
+    padding: 8px;
+    color: var(--quiet);
+  }
+
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (min-width: 900px) {
+    .grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

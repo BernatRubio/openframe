@@ -1,0 +1,71 @@
+---
+import {toHTML} from '@portabletext/to-html'
+import {PROJECT_TYPES} from 'studio/projectTypes'
+import Caption from '../../components/Caption.astro'
+import Credits from '../../components/Credits.astro'
+import Links from '../../components/Links.astro'
+import Image from '../../components/Image.astro'
+import Media from '../../components/Media.astro'
+import Layout from '../../layouts/Layout.astro'
+import {mediaOf} from '../../media.ts'
+import {getProjects} from '../../sanity.ts'
+
+export async function getStaticPaths() {
+  return (await getProjects()).map(({slug}) => ({params: {slug}}))
+}
+
+// Read here rather than passed as props, which `astro dev` keeps until it's restarted.
+const project = (await getProjects()).find(({slug}) => slug === Astro.params.slug)
+if (!project) return new Response(null, {status: 404})
+const {title, manifesto, references} = project
+const type = PROJECT_TYPES.find(({value}) => value === project.type)?.title
+const hasManifesto = manifesto?.text?.length || manifesto?.image?.asset
+---
+
+<Layout title={title} disciplineIds={project.disciplineIds}>
+  <header class="aside stack">
+    <div>
+      <h1>{title}</h1>
+      <p>{project.year}</p>
+      {type && <p>{type}</p>}
+    </div>
+    <Credits credits={project.credits} />
+  </header>
+
+  <div class="middle stack">
+    {
+      mediaOf(project).map((media) => (
+        <figure>
+          <Media media={media} title={title} />
+          {media.caption && <Caption caption={media.caption} />}
+        </figure>
+      ))
+    }
+
+    {
+      hasManifesto && (
+        <section class="stack">
+          <h2>Manifesto</h2>
+          {manifesto.text && <div class="prose" set:html={toHTML(manifesto.text)} />}
+          {manifesto.image?.asset && (
+            <Image image={manifesto.image} sizes="(min-width: 900px) 50vw, 100vw" />
+          )}
+        </section>
+      )
+    }
+
+    {
+      references && references.length > 0 && (
+        <section class="stack">
+          <h2>References</h2>
+          {references.map(({description, links}) => (
+            <div class="prose">
+              <p>{description}</p>
+              <Links links={links} />
+            </div>
+          ))}
+        </section>
+      )
+    }
+  </div>
+</Layout>

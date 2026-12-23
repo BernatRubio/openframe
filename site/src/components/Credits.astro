@@ -1,0 +1,40 @@
+---
+import type {Credit} from 'studio/types'
+import {groupByRole} from '../credits.ts'
+
+interface Props {
+  credits?: Credit[] | null
+}
+
+const groups = groupByRole(Astro.props.credits ?? [])
+---
+
+{
+  groups.length > 0 && (
+    <dl>
+      {groups.map(({role, names}) => (
+        <div>
+          <dt>{role}</dt>
+          <dd>
+            {names.map((name) => (
+              <p>{name}</p>
+            ))}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
+<style>
+  div {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--gap);
+    overflow-wrap: break-word;
+  }
+
+  dt {
+    color: var(--quiet);
+  }
+</style>

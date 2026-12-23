@@ -15,7 +15,7 @@ The Designer's steps all happen in the browser. The Developer's need a terminal.
 
 **Developer**
 
-1. Put the Project ID in `studio/.env` as `SANITY_STUDIO_PROJECT_ID` (copy `studio/.env.example` first).
+1. Put the Project ID in `studio/.env` as `SANITY_STUDIO_PROJECT_ID` (copy `studio/.env.example` first), and in `site/.env` as `SANITY_PROJECT_ID` (copy `site/.env.example`).
 2. Under **API → Tokens**, create a token called `github-actions-video` with the **Editor** role. The video Action uses it to record progress on videos.
 
 ## 2. Cloudflare R2
@@ -33,7 +33,7 @@ Videos are stored in R2 on the Designer's Cloudflare account ([ADR-0003](adr/000
 
 1. Create the bucket `openframe`.
 2. Add a **CORS rule** that allows `PUT` from `https://openframe.sanity.studio` and `http://localhost:3333`, with the `Content-Type` header. The Studio uploads videos straight from the browser.
-3. Turn on **public access** through the `r2.dev` address. Before launch, connect a custom domain instead (see [the research notes](research/cloudflare-video-pipeline.md)). Either way, this address is the Studio's `SANITY_STUDIO_VIDEO_BASE_URL`.
+3. Turn on **public access** through the `r2.dev` address. Before launch, connect a custom domain instead (see [the research notes](research/cloudflare-video-pipeline.md)). Either way, this address is the Studio's `SANITY_STUDIO_VIDEO_BASE_URL` and the site's `VIDEO_BASE_URL`.
 4. Add an **object lifecycle rule**: prefix `masters/`, delete objects 2 days after upload. This removes the originals of uploads that were abandoned or failed. Originals of finished videos are deleted straight away.
 5. Under **Manage API tokens**, create two tokens, both with **Object Read & Write** on the `openframe` bucket: `openframe-worker` and `openframe-action`. Giving the Worker and the Action a token each means either can be revoked without breaking the other.
 
@@ -47,7 +47,7 @@ The repository is public, and so are its Actions logs. No credential is ever com
 
 | Name | Used by | Stored in |
 | --- | --- | --- |
-| Sanity Project ID | Studio, site, Action | `studio/.env` (`SANITY_STUDIO_PROJECT_ID`), repository variable `SANITY_PROJECT_ID` |
+| Sanity Project ID | Studio, site, Action | `studio/.env` (`SANITY_STUDIO_PROJECT_ID`), `site/.env` (`SANITY_PROJECT_ID`), repository variable `SANITY_PROJECT_ID` |
 | R2 Account ID, bucket name | Worker, Action | `worker/wrangler.jsonc`, repository variables `R2_ACCOUNT_ID` and `R2_BUCKET` |
 | Sanity token `github-actions-video` | Action | Actions secret `SANITY_API_TOKEN` |
 | R2 token `openframe-action` | Action: reads originals, writes Renditions, deletes what it no longer needs | Actions secrets `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` |

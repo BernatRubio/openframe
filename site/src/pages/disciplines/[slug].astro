@@ -1,0 +1,29 @@
+---
+import ShuffledMedia from '../../components/ShuffledMedia.astro'
+import Layout from '../../layouts/Layout.astro'
+import {mediaOf} from '../../media.ts'
+import {getDisciplines, getProjects} from '../../sanity.ts'
+
+export async function getStaticPaths() {
+  return (await getDisciplines()).map(({slug}) => ({params: {slug}}))
+}
+
+// Read here rather than passed as props, which `astro dev` keeps until it's restarted.
+const [disciplines, projects] = await Promise.all([getDisciplines(), getProjects()])
+const discipline = disciplines.find(({slug}) => slug === Astro.params.slug)
+if (!discipline) return new Response(null, {status: 404})
+
+const items = projects
+  .flatMap((project) =>
+    mediaOf(project)
+      .filter((media) => media.disciplineIds.includes(discipline._id))
+      .map((media) => ({title: project.title, slug: project.slug, media})),
+  )
+---
+
+<Layout title={discipline.name}>
+  <div class="middle">
+    <h1 class="visually-hidden">{discipline.name}</h1>
+    <ShuffledMedia items={items} layout="column" />
+  </div>
+</Layout>

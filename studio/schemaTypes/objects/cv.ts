@@ -3,28 +3,13 @@ import {EnvelopeIcon} from '@sanity/icons/Envelope'
 import {InsertAboveIcon} from '@sanity/icons/InsertAbove'
 import {defineArrayMember, defineField, defineType} from 'sanity'
 import {yearMonthField} from '../fields'
-// A period's start and end are ISO dates, of which only the month and year count (ADR-0006).
-type PeriodValue = {start?: string; end?: string}
-
-const yearMonth = (date: string) => date.slice(0, 7)
+import {formatPeriod, yearMonth, type PeriodValue} from '../period'
 
 function periodProblem(period: PeriodValue | undefined) {
   if (!period?.start || !period.end) return undefined
   return yearMonth(period.end) < yearMonth(period.start)
     ? "The end can't be before the start."
     : undefined
-}
-
-/** "Mar 2023–present", for a preview subtitle. Undefined until the period has a start. */
-function formatPeriod(period: PeriodValue | undefined) {
-  if (!period?.start) return undefined
-  const format = (date: string) =>
-    new Date(`${yearMonth(date)}-01T00:00:00Z`).toLocaleDateString('en', {
-      month: 'short',
-      year: 'numeric',
-      timeZone: 'UTC',
-    })
-  return `${format(period.start)}–${period.end ? format(period.end) : 'present'}`
 }
 
 /**

@@ -4,7 +4,14 @@ import {ImageIcon} from '@sanity/icons/Image'
 import {ImagesIcon} from '@sanity/icons/Images'
 import {TextIcon} from '@sanity/icons/Text'
 import {defineArrayMember, defineField, defineType} from 'sanity'
-import {altField, placementFields, placementFieldset, placementSubtitle, yearField} from '../fields'
+import {
+  EMPTY_IMAGE,
+  altField,
+  placementFields,
+  placementFieldset,
+  placementSubtitle,
+  yearField,
+} from '../fields'
 import {PROJECT_TYPES} from '../projectTypes'
 
 const projectTypeValues: readonly string[] = PROJECT_TYPES.map((t) => t.value)
@@ -84,6 +91,7 @@ export const project = defineType({
           title: 'Image',
           icon: ImageIcon,
           options: {hotspot: true},
+          validation: (rule) => rule.assetRequired().error(EMPTY_IMAGE),
           fieldsets: [placementFieldset],
           fields: [
             altField,
@@ -94,12 +102,12 @@ export const project = defineType({
             select: {
               title: 'caption.title',
               media: 'asset',
-              showInGallery: 'showInGallery',
+              showInDiscipline: 'showInDiscipline',
               showOnHomepage: 'showOnHomepage',
             },
-            prepare: ({title, media, showInGallery, showOnHomepage}) => ({
+            prepare: ({title, media, showInDiscipline, showOnHomepage}) => ({
               title: title || 'Image',
-              subtitle: placementSubtitle(showInGallery, showOnHomepage),
+              subtitle: placementSubtitle(showInDiscipline, showOnHomepage),
               media,
             }),
           },

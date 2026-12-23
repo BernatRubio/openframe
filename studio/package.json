@@ -2,6 +2,12 @@
   "name": "studio",
   "private": true,
   "type": "module",
+  "exports": {
+    "./types": "./sanity.types.ts",
+    "./period": "./schemaTypes/period.ts",
+    "./placement": "./schemaTypes/placement.ts",
+    "./projectTypes": "./schemaTypes/projectTypes.ts"
+  },
   "scripts": {
     "dev": "sanity dev",
     "build": "sanity build",

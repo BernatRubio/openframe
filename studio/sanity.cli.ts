@@ -8,7 +8,10 @@ export default defineCliConfig({
   // Assigned by the first `sanity deploy`. Not a secret; without it every deploy asks for it.
   deployment: {appId: 'mnj2t858otf7bjctt42amqyy'},
   typegen: {
-    path: './schemaTypes/**/*.ts',
+    // The site's queries are typed here too, next to the schema they depend on.
+    path: ['./schemaTypes/**/*.ts', '../site/src/**/*.ts'],
+    // The site imports its result types by name. Overloading would make the Studio need @sanity/client.
+    overloadClientMethods: false,
     schema: '.sanity/schema.json',
     generates: './sanity.types.ts',
     // Generated code is never formatted (oxfmt ignores it), so it doesn't depend on any formatter config.

@@ -13,13 +13,13 @@ flowchart LR
   Worker -->|starts| Action["Video Action (GitHub)"]
   Action -->|Renditions, Poster| R2
   Action -->|status| Sanity
-  Sanity --> Site["Site (Astro, planned)"]
+  Sanity --> Site["Site (Astro)"]
   R2 --> Site
 ```
 
 - **Content** lives in Sanity. The Designer edits it in the Studio at `openframe.sanity.studio`. Images and PDFs are stored in Sanity too.
 - **Videos** are too heavy for Sanity. They are uploaded straight to a Cloudflare R2 bucket, and a GitHub Action converts them into web-ready versions.
-- **The site** will be a static Astro build on Cloudflare Pages, rebuilt whenever the Designer publishes. It isn't built yet.
+- **The site** is a static Astro build. It will be hosted on Cloudflare Pages and rebuilt whenever the Designer publishes, but it isn't deployed yet. Books are still a grey box: their viewer ([ADR-0004](docs/adr/0004-book-as-pdf-flip-viewer.md)) isn't built yet.
 
 The words used across the code and docs (Project, Visual Media, Master, Rendition…) are defined in [`GLOSSARY.md`](GLOSSARY.md). The reasons behind the main choices are in [`docs/adr/`](docs/adr).
 
@@ -28,6 +28,7 @@ The words used across the code and docs (Project, Visual Media, Master, Renditio
 | Folder | What it is |
 | --- | --- |
 | [`studio/`](studio) | The Studio: the content schema and the editing interface |
+| [`site/`](site) | The public site |
 | [`video/`](video) | The rules every part of the video pipeline shares: statuses, limits, storage keys, messages |
 | [`worker/`](worker) | The Cloudflare Worker that lets the Studio upload videos to R2 |
 | [`action/`](action) | The GitHub Action that turns an uploaded video into Renditions and a Poster |
@@ -41,6 +42,8 @@ You need Node 24 and pnpm. The video tests also need ffmpeg; without it they're 
 pnpm install
 cp studio/.env.example studio/.env   # fill in the Sanity project ID
 pnpm studio                          # the Studio at http://localhost:3333
+cp site/.env.example site/.env       # the same project ID and video address
+pnpm site                            # the site at http://localhost:4321
 pnpm test                            # every package's tests
 pnpm format                          # format the code (oxfmt)
 pnpm check                           # formatting, lint, types, tests and schema

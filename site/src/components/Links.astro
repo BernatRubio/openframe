@@ -1,0 +1,21 @@
+---
+import type {Link} from 'studio/types'
+
+interface Props {
+  links?: Link[] | null
+}
+
+const {links} = Astro.props
+---
+
+{
+  links && links.length > 0 && (
+    <ul>
+      {links.map(({label, url}) => (
+        <li>
+          <a href={url}>{label}</a>
+        </li>
+      ))}
+    </ul>
+  )
+}

@@ -115,15 +115,15 @@ export const video = defineType({
     select: {
       title: 'caption.title',
       status: 'status',
-      showInGallery: 'showInGallery',
+      showInDiscipline: 'showInDiscipline',
       showOnHomepage: 'showOnHomepage',
       poster: 'poster',
     },
-    prepare: ({title, status, showInGallery, showOnHomepage, poster}) => ({
+    prepare: ({title, status, showInDiscipline, showOnHomepage, poster}) => ({
       title: title || 'Video',
       subtitle: [
         VIDEO_STATUSES.find((s) => s.value === status)?.title ?? 'Not uploaded',
-        placementSubtitle(showInGallery, showOnHomepage),
+        placementSubtitle(showInDiscipline, showOnHomepage),
       ]
         .filter(Boolean)
         .join(' · '),
