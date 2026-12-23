@@ -40,4 +40,9 @@ describe('verifyUser', () => {
       status: 401,
     })
   })
+  it('doesn’t blame the session when Sanity is down or busy', async () => {
+    for (const status of [429, 503]) {
+      await expect(verifyUser('Bearer t', 'p', answering(status, {}))).rejects.toThrow(/HTTP/)
+    }
+  })
 })
