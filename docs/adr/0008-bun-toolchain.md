@@ -13,6 +13,6 @@ Bun installs the dependencies, runs the scripts, tests and the video Action, and
 
 ## Consequences
 
-- Dependabot opens version updates for Bun, but no security PRs. A weekly workflow runs `bun audit` and fails when a dependency has a known vulnerability. The Developer makes the fix.
+- Dependabot opens version updates for Bun, but no security PRs. A weekly workflow runs `bun audit` and fails when a dependency has a critical vulnerability. The Developer makes the fix. Lower severities don't fail it, because Sanity, Astro and Wrangler pin packages with known ones that we can't fix; run `bun audit` to see them.
 - `bun lint` and `bun fmt` have no language server, so editors can't show their results.
 - A package's `check` script shadows the built-in `bun check`, so the `typecheck` scripts use `bun --no-script check`.
