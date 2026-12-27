@@ -8,8 +8,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "typecheck": "astro check",
-    "test": "vitest run",
-    "check": "pnpm typecheck && pnpm test"
+    "test": "bun test",
+    "check": "bun run typecheck && bun run test"
   },
   "dependencies": {
     "@portabletext/to-html": "^6.0.0",
@@ -21,7 +21,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "typescript": "^6.0.3",
-    "vitest": "^5.1.2"
+    "bun-types": "^1.5.0",
+    "typescript": "^6.0.3"
   }
 }

@@ -36,17 +36,17 @@ The words used across the code and docs (Project, Visual Media, Master, Renditio
 
 ## Working on it
 
-You need Node 24 and pnpm. The video tests also need ffmpeg; without it they're skipped (CI always runs them).
+You need [Bun](https://bun.com) 1.5 and Node 24, which the Astro, Sanity and Cloudflare commands run on ([ADR-0008](docs/adr/0008-bun-toolchain.md)). The video tests also need ffmpeg; without it they're skipped (CI always runs them).
 
 ```sh
-pnpm install
+bun install
 cp studio/.env.example studio/.env   # fill in the Sanity project ID
-pnpm studio                          # the Studio at http://localhost:3333
+bun run studio                       # the Studio at http://localhost:3333
 cp site/.env.example site/.env       # the same project ID and video address
-pnpm site                            # the site at http://localhost:4321
-pnpm test                            # every package's tests
-pnpm format                          # format the code (oxfmt)
-pnpm check                           # formatting, lint, types, tests and schema
+bun run site                         # the site at http://localhost:4321
+bun run test                         # every package's tests
+bun run format                       # format the code
+bun run check                        # formatting, lint, types, tests and schema
 ```
 
 Setting up the Sanity project, Cloudflare and the credentials for the first time is described in [`docs/setup.md`](docs/setup.md). Deploying, and what to do when a video fails, are in [`docs/operations.md`](docs/operations.md).

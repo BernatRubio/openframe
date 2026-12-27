@@ -1,5 +1,5 @@
 // Run by .github/workflows/video.yml when the main step ended without reporting (crashed, timed out, was
-// cancelled): node action/src/fail.ts. The lifecycle leaves alone videos that already say more.
+// cancelled): bun action/src/fail.ts. The lifecycle leaves alone videos that already say more.
 import {createClient} from '@sanity/client'
 import {sanityStore, videoDocuments} from 'video'
 import {sanityConfig, uploadIdFrom} from './env.ts'

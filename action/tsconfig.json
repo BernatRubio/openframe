@@ -1,5 +1,5 @@
 {
-  // Node runs these files directly, stripping the types, so only erasable TypeScript is allowed.
+  // Bun runs these files directly, stripping the types, so only erasable TypeScript is allowed.
   "compilerOptions": {
     "target": "ES2024",
     "lib": ["ES2024"],
@@ -12,7 +12,7 @@
     "noEmit": true,
     "skipLibCheck": true,
     "resolveJsonModule": true,
-    "types": ["node"]
+    "types": ["bun-types", "bun-types/vitest"]
   },
   "include": ["src/**/*.ts", "scripts/**/*.ts"]
 }

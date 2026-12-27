@@ -1,8 +1,7 @@
 {
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript", "unicorn", "oxc", "import", "vitest"],
   "categories": {"correctness": "error"},
-  // Rules that need types (tsgolint) read each package's own tsconfig.json.
+  // Rules that need types read each package's own tsconfig.json.
   "options": {"typeAware": true},
   "ignorePatterns": ["studio/sanity.types.ts"],
   "rules": {

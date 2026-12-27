@@ -61,7 +61,7 @@ Set them from your own terminal, so each value is typed into a prompt rather tha
 ```sh
 gh variable set SANITY_PROJECT_ID          # and R2_ACCOUNT_ID, R2_BUCKET
 gh secret set SANITY_API_TOKEN             # and R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY
-pnpm --filter worker exec wrangler secret put R2_ACCESS_KEY_ID   # and R2_SECRET_ACCESS_KEY, GITHUB_DISPATCH_TOKEN
+bun --cwd=worker run wrangler secret put R2_ACCESS_KEY_ID   # and R2_SECRET_ACCESS_KEY, GITHUB_DISPATCH_TOKEN
 ```
 
 The Worker doesn't need a credential to know who is uploading. The Studio sends the Designer's own Sanity session, and the Worker asks Sanity whose it is. Only project members with a role other than Viewer can upload.

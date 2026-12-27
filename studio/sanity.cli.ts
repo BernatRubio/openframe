@@ -14,7 +14,7 @@ export default defineCliConfig({
     overloadClientMethods: false,
     schema: '.sanity/schema.json',
     generates: './sanity.types.ts',
-    // Generated code is never formatted (oxfmt ignores it), so it doesn't depend on any formatter config.
+    // Generated code is never formatted (bun fmt ignores it), so it doesn't depend on any formatter config.
     formatGeneratedCode: false,
   },
 })

@@ -9,7 +9,7 @@
     "skipLibCheck": true,
     "isolatedModules": true,
     "allowImportingTsExtensions": true,
-    "types": ["@cloudflare/workers-types"]
+    "types": ["@cloudflare/workers-types", "bun-types/vitest"]
   },
   "include": ["src/**/*.ts"]
 }

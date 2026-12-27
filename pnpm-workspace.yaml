@@ -1,9 +1,0 @@
-packages:
-  - studio
-  - site
-  - video
-  - worker
-  - action
-allowBuilds:
-  esbuild: true
-  workerd: true

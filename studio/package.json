@@ -12,12 +12,12 @@
     "dev": "sanity dev",
     "build": "sanity build",
     "deploy": "sanity deploy",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run",
+    "typecheck": "bun --no-script check",
+    "test": "bun test",
     "validate": "sanity schema validate",
-    "check": "pnpm typecheck && pnpm test && pnpm run \"/^(typegen:check|validate)$/\"",
+    "check": "bun run typecheck && bun run test && bun run --parallel typegen:check validate",
     "typegen": "sanity schema extract --force --path .sanity/schema.json && sanity typegen generate",
-    "typegen:check": "mkdir -p .sanity && cp sanity.types.ts .sanity/sanity.types.before.ts && pnpm typegen && (diff -q .sanity/sanity.types.before.ts sanity.types.ts || (echo \"sanity.types.ts was out of date and has been regenerated: review and commit it.\" && exit 1))"
+    "typegen:check": "mkdir -p .sanity && cp sanity.types.ts .sanity/sanity.types.before.ts && bun run typegen && (diff -q .sanity/sanity.types.before.ts sanity.types.ts || (echo \"sanity.types.ts was out of date and has been regenerated: review and commit it.\" && exit 1))"
   },
   "dependencies": {
     "@sanity/icons": "^5.4.0",
@@ -34,9 +34,7 @@
   "devDependencies": {
     "@sanity/schema": "6.27.0",
     "@sanity/validation": "6.27.0",
-    "@types/node": "^26.6.11",
-    "@types/react": "^19.3.3",
-    "typescript": "^7.0.2",
-    "vitest": "^5.1.2"
+    "bun-types": "^1.5.0",
+    "@types/react": "^19.3.3"
   }
 }
