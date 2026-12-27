@@ -1,8 +1,8 @@
-# Weekly update PRs for the pnpm workspace and the workflows' actions. Security updates are a repository setting
-# (Settings → Advanced Security) and don't wait for the cooldown.
+# Weekly update PRs for the Bun workspace and the workflows' actions. Dependabot opens no security
+# PRs for Bun, so audit.yml looks for critical vulnerabilities instead.
 version: 2
 updates:
-  - package-ecosystem: npm # pnpm: reads pnpm-lock.yaml and every workspace package from the root
+  - package-ecosystem: bun # reads bun.lock and every workspace package from the root
     directory: /
     schedule:
       interval: weekly

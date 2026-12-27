@@ -1,4 +1,4 @@
-// Run by .github/workflows/video.yml: node action/src/main.ts
+// Run by .github/workflows/video.yml: bun action/src/main.ts
 import {mkdtemp, rm} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'

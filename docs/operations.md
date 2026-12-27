@@ -7,10 +7,8 @@ How to deploy each part, and what to do when something goes wrong. First-time se
 ### Studio
 
 ```sh
-pnpm --filter studio run deploy    # publishes https://openframe.sanity.studio
+bun --cwd=studio run deploy    # publishes https://openframe.sanity.studio
 ```
-
-Without `run`, pnpm runs its own built-in `deploy` command instead of the Studio's script.
 
 Before deploying, `studio/.env` needs the two video settings as well as the project ID:
 
@@ -24,8 +22,8 @@ Both are compiled into the Studio. That's fine, because neither is a secret.
 Log in to Cloudflare with your own account, which is a member of the Designer's, then deploy:
 
 ```sh
-pnpm --filter worker exec wrangler login
-pnpm --filter worker run deploy
+bun --cwd=worker run wrangler login
+bun --cwd=worker run deploy
 ```
 
 Its settings are in `worker/wrangler.jsonc`, apart from the secrets listed in [setup.md](setup.md#credentials).
@@ -47,7 +45,7 @@ The Designer sees why in the Studio, along with a run number at the end of the m
 **"The video was uploaded, but processing couldn't start".** The Worker's GitHub token has expired or been revoked. Create a new one with the same scope (see [setup.md](setup.md#3-github)), then:
 
 ```sh
-pnpm --filter worker exec wrangler secret put GITHUB_DISPATCH_TOKEN
+bun --cwd=worker run wrangler secret put GITHUB_DISPATCH_TOKEN
 ```
 
 **A video stays "processing" for more than 50 minutes.** The run was stopped before it could report back, for example because GitHub couldn't install its dependencies. Upload the video again.

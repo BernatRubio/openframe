@@ -8,15 +8,13 @@
     "./memory": "./src/memoryStore.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "check": "pnpm typecheck && pnpm test"
+    "typecheck": "bun --no-script check",
+    "test": "bun test",
+    "check": "bun run typecheck && bun run test"
   },
   "devDependencies": {
     "@sanity/client": "^8.18.0",
-    "groq-js": "^2.0.4",
-    "typescript": "^7.0.2",
-    "vitest": "^5.1.2",
-    "@types/node": "^26.6.11"
+    "bun-types": "^1.5.0",
+    "groq-js": "^2.0.4"
   }
 }

@@ -5,9 +5,9 @@
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "check": "pnpm typecheck && pnpm test"
+    "typecheck": "bun --no-script check",
+    "test": "bun test",
+    "check": "bun run typecheck && bun run test"
   },
   "dependencies": {
     "video": "workspace:*",
@@ -15,8 +15,7 @@
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261203.1",
-    "typescript": "^7.0.2",
-    "vitest": "^5.1.2",
+    "bun-types": "^1.5.0",
     "wrangler": "~4.171.1"
   }
 }

@@ -3,6 +3,8 @@
 Checked 2026-12-10 against oxfmt 0.82.0, oxlint 1.97.0 (with oxlint-tsgolint 7.0.2009), Biome 2.6.10 and Prettier 3.10, on branch `chore/oxc-tooling`.
 The question: should Prettier be replaced, and should the repo have a linter (it had none)?
 
+Superseded 2026-12-27: `bun lint` and `bun fmt` now do this with the same rules and style ([ADR-0008](../adr/0008-bun-toolchain.md)).
+
 ## Verdict
 
 **Switch to oxc: oxfmt for formatting, oxlint for linting.** oxfmt produces Prettier's output on our code, with one line of difference. It runs from a single root config and is about 20× faster. oxlint adds the type-aware promise rules this codebase needs (the Worker, the Action and the Studio's uploads are all async code) and takes 0.4 s. It found no bugs today, but it now guards against them. Together with running the Studio's two Sanity CLI checks in parallel (below), `pnpm check` goes from 28.0 s to 15.2 s.

@@ -1,4 +1,4 @@
-// The Worker that hands the Studio upload URLs for Masters (ADR-0003). Deploy: pnpm --filter worker run deploy
+// The Worker that hands the Studio upload URLs for Masters (ADR-0003). Deploy: bun --cwd=worker run deploy
 // Secrets (set with `wrangler secret put <NAME>`, never here): R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY,
 // GITHUB_DISPATCH_TOKEN. See Credentials in docs/setup.md.
 {
