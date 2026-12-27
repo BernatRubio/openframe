@@ -8,7 +8,7 @@ Bun installs the dependencies, runs the scripts, tests and the video Action, and
 
 - **The `astro`, `sanity` and `wrangler` commands run on Node 24.** Astro doesn't support Bun as a runtime, `wrangler dev` has been reported to break on it, and Sanity says nothing about it. Don't add `--bun` to their scripts.
 - **Tests import from `vitest`, which isn't installed.** Bun provides that module and makes it behave like Vitest.
-- **`bun lint` and `bun fmt` read `.oxlintrc.json` and `.oxfmtrc.json`.**
+- **`bun fmt` is configured in `bunfig.toml`, `bun lint` in `.oxlintrc.json`.** With its rules in `bunfig.toml`, `bun lint` can't read the site's `.astro` files.
 - **The site still uses `astro check` and TypeScript 6**, because `bun check` doesn't read `.astro` files.
 
 ## Consequences

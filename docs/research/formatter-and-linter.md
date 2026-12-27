@@ -3,7 +3,7 @@
 Checked 2026-12-10 against oxfmt 0.82.0, oxlint 1.97.0 (with oxlint-tsgolint 7.0.2009), Biome 2.6.10 and Prettier 3.10, on branch `chore/oxc-tooling`.
 The question: should Prettier be replaced, and should the repo have a linter (it had none)?
 
-Superseded 2026-12-27: `bun lint` and `bun fmt` now read the same configs ([ADR-0008](../adr/0008-bun-toolchain.md)).
+Superseded 2026-12-27: `bun lint` and `bun fmt` now do this with the same rules and style ([ADR-0008](../adr/0008-bun-toolchain.md)).
 
 ## Verdict
 
