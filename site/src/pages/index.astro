@@ -1,14 +1,10 @@
 ---
 import ShuffledMedia from '../components/ShuffledMedia.astro'
 import Layout from '../layouts/Layout.astro'
-import {mediaOf} from '../media.ts'
 import {getProjects} from '../sanity.ts'
+import {homepageItems} from '../showing.ts'
 
-const items = (await getProjects()).flatMap((project) =>
-  mediaOf(project)
-    .filter((media) => media.showOnHomepage)
-    .map((media) => ({title: project.title, slug: project.slug, media})),
-)
+const items = homepageItems(await getProjects())
 ---
 
 <Layout>

@@ -1,31 +1,20 @@
 ---
 import {Font} from 'astro:assets'
 import {getDisciplines, getProjects} from '../sanity.ts'
+import {menuOf} from '../showing.ts'
 
 interface Props {
   title?: string
-  /** The Disciplines this page belongs to, marked in the menu. */
-  disciplineIds?: string[] | null
 }
 
 // Until the Designer's name is decided.
 const SITE_NAME = 'openframe'
 
-const {title, disciplineIds} = Astro.props
+const {title} = Astro.props
 const [disciplines, projects] = await Promise.all([getDisciplines(), getProjects()])
-const path = Astro.url.pathname.replace(/\/$/, '')
-// "page" is the page itself; "true" is a Discipline the current Project belongs to.
-const current = (href: string, isParent = false): 'page' | 'true' | undefined =>
-  path === href ? 'page' : isParent ? 'true' : undefined
-const menu = disciplines
-  .filter((discipline) => discipline.showInMenu)
-  .map(({_id, name, slug}) => {
-    const href = `/disciplines/${slug}`
-    const isCurrent = current(href, disciplineIds?.includes(_id))
-    // Only the Discipline you're in lists its Projects.
-    const open = isCurrent ? projects.filter((project) => project.disciplineIds?.includes(_id)) : []
-    return {name, href, isCurrent, open}
-  })
+// Decoded, because the Designer can write a slug with accents.
+const path = decodeURI(Astro.url.pathname).replace(/\/$/, '')
+const menu = menuOf(disciplines, projects, path)
 ---
 
 <!doctype html>
@@ -41,22 +30,19 @@ const menu = disciplines
     <nav aria-label="Menu">
       <ul>
         <li>
-          <a href="/" aria-current={current('')}>{SITE_NAME}</a>
+          <a href="/" aria-current={path === '' ? 'page' : undefined}>{SITE_NAME}</a>
         </li>
         {
-          menu.map(({name, href, isCurrent, open}) => (
+          menu.map(({name, href, current, projects}) => (
             <li>
-              <a href={href} aria-current={isCurrent}>
+              <a href={href} aria-current={current}>
                 {name}
               </a>
-              {open.length > 0 && (
+              {projects.length > 0 && (
                 <ul>
-                  {open.map((project) => (
+                  {projects.map((project) => (
                     <li>
-                      <a
-                        href={`/projects/${project.slug}`}
-                        aria-current={current(`/projects/${project.slug}`)}
-                      >
+                      <a href={project.href} aria-current={project.current}>
                         {project.title}
                       </a>
                     </li>
@@ -67,7 +53,7 @@ const menu = disciplines
           ))
         }
         <li>
-          <a href="/bio" aria-current={current('/bio')}>bio</a>
+          <a href="/bio" aria-current={path === '/bio' ? 'page' : undefined}>bio</a>
         </li>
       </ul>
     </nav>
@@ -119,7 +105,17 @@ const menu = disciplines
     text-underline-offset: 0.2em;
   }
 
-  a:hover {
+  button {
+    min-height: 44px;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  a:hover,
+  button:hover {
     color: var(--red);
   }
 
@@ -220,6 +216,13 @@ const menu = disciplines
       max-width: calc((100% - var(--gap) * 13) / 4 + var(--gap) * 4);
       max-height: 100vh;
       overflow-y: auto;
+    }
+
+    /* The Homepage leaves only two columns free. */
+    nav > ul > li > a {
+      display: flex;
+      width: fit-content;
+      max-width: calc((100vw - var(--gap) * 13) / 6 + var(--gap));
     }
 
     main {

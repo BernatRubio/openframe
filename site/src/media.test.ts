@@ -45,6 +45,7 @@ it('lists the Book, then media in Studio order, then the Slideshow', () => {
     ['i', 'image', 2],
     ['slideshow', 'slideshow', 0.5],
   ])
+  expect(media[0]?.still).toEqual({cover: rendered.cover})
   expect(media[1]).toMatchObject({sources: ['videos/a/1080.mp4', 'videos/a/720.mp4']})
   expect(media.map((m) => [m.disciplineIds, m.showOnHomepage])).toEqual([
     [['editorial'], false],
@@ -76,6 +77,27 @@ it('leaves out empty media and videos that aren’t ready', () => {
     book: {...off, rendered: null},
   })
   expect(media).toEqual([])
+})
+
+it('shows a video as the Designer’s Poster, else as the automatic one', () => {
+  const poster = picture(200, 100)
+  const ready = {...video, status: 'ready' as const, sources}
+  const media = mediaOf({
+    disciplineIds: [],
+    visualMedia: [
+      {...ready, _key: 'own', poster, posterKey: 'videos/a/poster.jpg'},
+      // What Sanity keeps when the Designer removes a Poster: the field, without its image.
+      {...ready, _key: 'removed', poster: noPicture, posterKey: 'videos/a/poster.jpg'},
+      {...ready, _key: 'none'},
+    ],
+    slideshow: null,
+    book: null,
+  })
+  expect(media.map(({still}) => still)).toEqual([
+    {image: poster},
+    {key: 'videos/a/poster.jpg'},
+    undefined,
+  ])
 })
 
 it('handles a Project without media', () => {

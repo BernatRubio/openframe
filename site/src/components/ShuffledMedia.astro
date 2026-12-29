@@ -1,33 +1,15 @@
 ---
-import type {Media} from '../media.ts'
+import type {Item} from '../showing.ts'
 import {MIDDLE_SIZES, r2Url} from '../urls.ts'
 import Image from './Image.astro'
 
 interface Props {
-  items: {title: string; slug: string; media: Media}[]
+  items: Item[]
   /** "grid" has three columns of the same width, two on phones; "column" has one. */
   layout: 'grid' | 'column'
 }
 
 const {items, layout} = Astro.props
-
-/** The Sanity image that stands for a piece of media: a video shows its Poster, a Slideshow its first image. */
-const stillOf = (media: Media) =>
-  media.kind === 'image'
-    ? media.image
-    : media.kind === 'slideshow'
-      ? media.images[0]
-      : media.kind === 'video' && media.poster?.asset
-        ? media.poster
-        : undefined
-
-/** The same for media whose image isn't in Sanity: a Poster picked from the video, or a Book's first page. */
-const otherStillOf = (media: Media) =>
-  media.kind === 'book'
-    ? {...media.cover, sizes}
-    : media.kind === 'video' && media.posterKey
-      ? {src: r2Url(media.posterKey)}
-      : undefined
 
 // In the grid too, twice the width they're shown at on wide windows, for fine detail (see MIDDLE_SIZES).
 const sizes =
@@ -40,15 +22,19 @@ const sizes =
   ) : (
     <ul class={layout}>
       {items.map(({title, slug, media}) => {
-        const still = stillOf(media)
-        const otherStill = otherStillOf(media)
+        const {still} = media
         return (
           <li style={`--ratio: ${media.ratio}`}>
             <a href={`/projects/${slug}`} aria-label={`${title}, ${media.kind}`}>
-              {still ? (
-                <Image image={still} sizes={sizes} />
-              ) : otherStill ? (
-                <img {...otherStill} alt="" loading="lazy" decoding="async" />
+              {still && 'image' in still ? (
+                <Image image={still.image} sizes={sizes} />
+              ) : still ? (
+                <img
+                  {...('key' in still ? {src: r2Url(still.key)} : {...still.cover, sizes})}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
               ) : (
                 <span>
                   {title}, {media.kind}

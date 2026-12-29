@@ -11,6 +11,7 @@ interface Props {
 }
 
 const {media, title} = Astro.props
+const {still} = media
 ---
 
 {media.kind === 'image' && <Image image={media.image} sizes={fittedSizes(media.ratio)} />}
@@ -24,10 +25,10 @@ const {media, title} = Astro.props
       preload="none"
       aria-label={media.caption?.title ?? title}
       poster={
-        media.poster?.asset
-          ? imageUrl(media.poster, 1600)
-          : media.posterKey
-            ? r2Url(media.posterKey)
+        still && 'image' in still
+          ? imageUrl(still.image, 1600)
+          : still && 'key' in still
+            ? r2Url(still.key)
             : undefined
       }
       style={`aspect-ratio: ${media.ratio}`}
