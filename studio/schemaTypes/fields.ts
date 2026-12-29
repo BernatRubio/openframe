@@ -88,13 +88,22 @@ export const placementSubtitle = (showInDiscipline?: boolean, showOnHomepage?: b
   [showInDiscipline && 'Discipline', showOnHomepage && 'Homepage'].filter(Boolean).join(' · ') ||
   undefined
 
+const MISSING_ALT = 'Describe this image, or people who can’t see it won’t know what it shows.'
+
 /** Alt text is content too: the Designer knows best what an image shows. */
 export const altField = defineField({
   name: 'alt',
   title: 'Alt text',
   type: 'string',
   description:
-    'Describes the image for people who can’t see it, and for search engines. Leave empty if it’s purely decorative.',
+    'Describes the image for people who can’t see it, and for search engines. Say what it shows in a sentence.',
+  // Only a warning, so a missing text never stops the Designer from publishing.
+  validation: (rule) =>
+    rule
+      .custom<string>((alt, {parent}) =>
+        alt?.trim() || !(parent as {asset?: unknown} | undefined)?.asset ? true : MISSING_ALT,
+      )
+      .warning(),
 })
 
 /** For images in a list, where an entry can be left without a file. */
