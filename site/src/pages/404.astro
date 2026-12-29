@@ -1,0 +1,11 @@
+---
+import Layout from '../layouts/Layout.astro'
+---
+
+{/* Without it, Cloudflare Pages answers every wrong address with the Homepage. */}
+<Layout title="Page not found">
+  <div class="middle stack">
+    <h1>Page not found</h1>
+    <p>There's nothing at this address. Find a Project in the menu, or <a href="/">see selected work</a>.</p>
+  </div>
+</Layout>

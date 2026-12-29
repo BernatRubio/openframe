@@ -20,7 +20,7 @@ const handle = (url: string) => `@${new URL(url).pathname.split('/')[1]}`
       contact && (
         <section>
           <h2>Contact</h2>
-          <ul>
+          <ul class="links">
             {contact.email && (
               <li>
                 <a href={`mailto:${contact.email}`}>{contact.email}</a>

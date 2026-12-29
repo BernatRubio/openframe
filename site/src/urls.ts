@@ -1,7 +1,7 @@
 import {createImageUrlBuilder} from '@sanity/image-url'
 import {SANITY_DATASET, SANITY_PROJECT_ID, VIDEO_BASE_URL} from 'astro:env/server'
 import {publicUrl} from 'video'
-import {croppedSize, type SiteImage} from './media.ts'
+import {croppedSize, type Media, type SiteImage} from './media.ts'
 
 const builder = createImageUrlBuilder({projectId: SANITY_PROJECT_ID, dataset: SANITY_DATASET})
 
@@ -31,3 +31,14 @@ export function srcset(image: SiteImage) {
 
 /** The public address of a Rendition or a Poster (ADR-0003). */
 export const r2Url = (key: string) => publicUrl(VIDEO_BASE_URL, key)
+
+/**
+ * The picture shown with a shared link: the first in `media` with a full address, which previews need.
+ * shortcut: skips Books' covers, whose address has no domain. Use them once the site has one.
+ */
+export function sharedImage(media: Media[]) {
+  for (const {still} of media) {
+    if (still && 'image' in still) return imageUrl(still.image, 1200)
+    if (still && 'key' in still) return r2Url(still.key)
+  }
+}

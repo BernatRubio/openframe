@@ -1,17 +1,31 @@
 ---
 import {Font} from 'astro:assets'
-import {getDisciplines, getProjects} from '../sanity.ts'
-import {menuOf} from '../showing.ts'
+import type {Media} from '../media.ts'
+import {getCv, getDisciplines, getProjects} from '../sanity.ts'
+import {homepageItems, menuOf} from '../showing.ts'
+import {sharedImage} from '../urls.ts'
 
 interface Props {
   title?: string
+  /** For search engines and shared links. The Bio when left out. */
+  description?: string
+  /** What the page shows, to pick a shared link's picture from. The Homepage's when left out. */
+  media?: Media[]
 }
 
-// Until the Designer's name is decided.
 const SITE_NAME = 'openframe'
 
-const {title} = Astro.props
-const [disciplines, projects] = await Promise.all([getDisciplines(), getProjects()])
+const [cv, disciplines, projects] = await Promise.all([getCv(), getDisciplines(), getProjects()])
+const {
+  title,
+  description = cv?.bio
+    ?.map(({children}) => children?.map(({text}) => text).join(''))
+    .join(' ')
+    .replace(/\s+/g, ' ')
+    .trim(),
+  media = homepageItems(projects).map((item) => item.media),
+} = Astro.props
+const image = sharedImage(media)
 // Decoded, because the Designer can write a slug with accents.
 const path = decodeURI(Astro.url.pathname).replace(/\/$/, '')
 const menu = menuOf(disciplines, projects, path)
@@ -23,7 +37,16 @@ const menu = menuOf(disciplines, projects, path)
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title ? `${title} | ${SITE_NAME}` : SITE_NAME}</title>
-    <Font cssVariable="--font" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {description && <meta name="description" content={description} />}
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title ?? SITE_NAME} />
+    {description && <meta property="og:description" content={description} />}
+    {image && <meta property="og:image" content={image} />}
+    {image && <meta name="twitter:card" content="summary_large_image" />}
+    {/* Preloaded, or every page would first show the menu in Arial, which has other widths. */}
+    <Font cssVariable="--font" preload={[{subset: 'latin'}]} />
   </head>
   <body>
     <a class="skip" href="#content">Skip to content</a>
@@ -151,15 +174,27 @@ const menu = menuOf(disciplines, projects, path)
   }
 
   nav > ul > li + li {
-    margin-top: 6px;
+    margin-top: 2px;
   }
 
   nav ul ul {
     padding-left: var(--gap);
   }
 
+  /* Tall enough to click without hitting the next one. */
+  nav a,
+  .links a {
+    display: flex;
+    align-items: center;
+    min-height: 24px;
+  }
+
   nav a {
     text-decoration: none;
+  }
+
+  .links a {
+    width: fit-content;
   }
 
   nav a[aria-current],
@@ -175,9 +210,11 @@ const menu = menuOf(disciplines, projects, path)
     }
 
     nav a {
-      display: flex;
-      align-items: center;
       min-height: 32px;
+    }
+
+    .links a {
+      min-height: 44px;
     }
   }
 
@@ -218,10 +255,12 @@ const menu = menuOf(disciplines, projects, path)
       overflow-y: auto;
     }
 
+    nav a {
+      width: fit-content;
+    }
+
     /* The Homepage leaves only two columns free. */
     nav > ul > li > a {
-      display: flex;
-      width: fit-content;
       max-width: calc((100vw - var(--gap) * 13) / 6 + var(--gap));
     }
 

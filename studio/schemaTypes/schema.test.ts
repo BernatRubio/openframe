@@ -105,6 +105,28 @@ describe('Project type', () => {
   })
 })
 
+describe('Alt text', () => {
+  const withImage = (image: object) =>
+    project({visualMedia: [{_type: 'image', _key: 'i1', ...image}]})
+  const asset = {_ref: 'image-1-1x1-jpg'}
+  const path = 'visualMedia[i1].alt'
+
+  it('warns, without blocking, when an uploaded image has none', async () => {
+    for (const alt of [undefined, '  ']) {
+      expect(await messagesAt(withImage({asset, alt}), path, 'warning')).toHaveLength(1)
+      expect(await messagesAt(withImage({asset, alt}), path, 'error')).toEqual([])
+    }
+  })
+
+  it('is fine once written, or before there is an image', async () => {
+    expect(await messagesAt(withImage({asset, alt: 'A coat on a chair'}), path)).toEqual([])
+    expect(await messagesAt(withImage({}), path)).toEqual([])
+    expect(
+      await messagesAt(project({manifesto: {_type: 'manifesto'}}), 'manifesto.image.alt'),
+    ).toEqual([])
+  })
+})
+
 describe('Images in a list', () => {
   const empty = [{_type: 'image', _key: 'i1'}]
   const uploaded = [{_type: 'image', _key: 'i1', asset: {_ref: 'image-1-1x1-jpg'}}]

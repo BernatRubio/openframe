@@ -20,10 +20,11 @@ const project = (await getProjects()).find(({slug}) => slug === Astro.params.slu
 if (!project) return new Response(null, {status: 404})
 const {title, manifesto, references} = project
 const type = PROJECT_TYPES.find(({value}) => value === project.type)?.title
+const media = mediaOf(project)
 const hasManifesto = manifesto?.text?.length || manifesto?.image?.asset
 ---
 
-<Layout title={title}>
+<Layout title={title} description={[type, project.year].filter(Boolean).join(', ') || undefined} media={media}>
   <header class="aside stack">
     <div>
       <h1 class="here">{title}</h1>
@@ -35,7 +36,7 @@ const hasManifesto = manifesto?.text?.length || manifesto?.image?.asset
 
   <div class="middle stack">
     {
-      mediaOf(project).map((media) => (
+      media.map((media) => (
         <figure class={media.kind === 'book' ? undefined : 'fitted'} style={`--ratio: ${media.ratio}`}>
           <Media media={media} title={title} />
           {media.caption && <Caption caption={media.caption} />}
