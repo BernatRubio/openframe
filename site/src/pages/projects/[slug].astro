@@ -26,7 +26,7 @@ const hasManifesto = manifesto?.text?.length || manifesto?.image?.asset
 <Layout title={title} disciplineIds={project.disciplineIds}>
   <header class="aside stack">
     <div>
-      <h1>{title}</h1>
+      <h1 class="here">{title}</h1>
       <p>{project.year}</p>
       {type && <p>{type}</p>}
     </div>

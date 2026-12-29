@@ -96,6 +96,17 @@ const handle = (url: string) => `@${new URL(url).pathname.split('/')[1]}`
     max-width: 65ch;
   }
 
+  /* The headings look like the rest of the text, so their place sets them apart. */
+  @media (min-width: 900px) {
+    .sections > section {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    }
+
+    .sections > section > article {
+      grid-column: 2;
+    }
+  }
+
   .period {
     color: var(--quiet);
   }

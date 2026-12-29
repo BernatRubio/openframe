@@ -16,10 +16,11 @@ export default defineConfig({
   fonts: [
     {
       provider: fontProviders.fontsource(),
-      name: 'Familjen Grotesk',
+      name: 'Special Gothic',
       cssVariable: '--font',
-      weights: [500, 700],
-      styles: ['normal', 'italic'],
+      weights: [400, 700],
+      // It has no italic.
+      styles: ['normal'],
       subsets: ['latin', 'latin-ext'],
       fallbacks: ['sans-serif'],
     },
