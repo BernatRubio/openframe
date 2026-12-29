@@ -1,17 +1,31 @@
 ---
 import {Font} from 'astro:assets'
-import {getDisciplines, getProjects} from '../sanity.ts'
-import {menuOf} from '../showing.ts'
+import type {Media} from '../media.ts'
+import {getCv, getDisciplines, getProjects} from '../sanity.ts'
+import {homepageItems, menuOf} from '../showing.ts'
+import {sharedImage} from '../urls.ts'
 
 interface Props {
   title?: string
+  /** For search engines and shared links. The Bio when left out. */
+  description?: string
+  /** What the page shows, to pick a shared link's picture from. The Homepage's when left out. */
+  media?: Media[]
 }
 
-// Until the Designer's name is decided.
 const SITE_NAME = 'openframe'
 
-const {title} = Astro.props
-const [disciplines, projects] = await Promise.all([getDisciplines(), getProjects()])
+const [cv, disciplines, projects] = await Promise.all([getCv(), getDisciplines(), getProjects()])
+const {
+  title,
+  description = cv?.bio
+    ?.map(({children}) => children?.map(({text}) => text).join(''))
+    .join(' ')
+    .replace(/\s+/g, ' ')
+    .trim(),
+  media = homepageItems(projects).map((item) => item.media),
+} = Astro.props
+const image = sharedImage(media)
 // Decoded, because the Designer can write a slug with accents.
 const path = decodeURI(Astro.url.pathname).replace(/\/$/, '')
 const menu = menuOf(disciplines, projects, path)
@@ -23,6 +37,14 @@ const menu = menuOf(disciplines, projects, path)
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title ? `${title} | ${SITE_NAME}` : SITE_NAME}</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {description && <meta name="description" content={description} />}
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title ?? SITE_NAME} />
+    {description && <meta property="og:description" content={description} />}
+    {image && <meta property="og:image" content={image} />}
+    {image && <meta name="twitter:card" content="summary_large_image" />}
     <Font cssVariable="--font" />
   </head>
   <body>
