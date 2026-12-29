@@ -151,15 +151,27 @@ const menu = menuOf(disciplines, projects, path)
   }
 
   nav > ul > li + li {
-    margin-top: 6px;
+    margin-top: 2px;
   }
 
   nav ul ul {
     padding-left: var(--gap);
   }
 
+  /* Tall enough to click without hitting the next one. */
+  nav a,
+  .links a {
+    display: flex;
+    align-items: center;
+    min-height: 24px;
+  }
+
   nav a {
     text-decoration: none;
+  }
+
+  .links a {
+    width: fit-content;
   }
 
   nav a[aria-current],
@@ -175,9 +187,11 @@ const menu = menuOf(disciplines, projects, path)
     }
 
     nav a {
-      display: flex;
-      align-items: center;
       min-height: 32px;
+    }
+
+    .links a {
+      min-height: 44px;
     }
   }
 
@@ -218,10 +232,12 @@ const menu = menuOf(disciplines, projects, path)
       overflow-y: auto;
     }
 
+    nav a {
+      width: fit-content;
+    }
+
     /* The Homepage leaves only two columns free. */
     nav > ul > li > a {
-      display: flex;
-      width: fit-content;
       max-width: calc((100vw - var(--gap) * 13) / 6 + var(--gap));
     }
 

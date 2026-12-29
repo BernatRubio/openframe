@@ -10,7 +10,7 @@ const {links} = Astro.props
 
 {
   links && links.length > 0 && (
-    <ul>
+    <ul class="links">
       {links.map(({label, url}) => (
         <li>
           <a href={url}>{label}</a>
