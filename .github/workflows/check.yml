@@ -1,4 +1,4 @@
-# Runs every package's checks: types, tests (including real ffmpeg encodes), the Studio schema and its generated
+# Runs every package's checks: types, tests (including real ffmpeg encodes and, in the runner's Chrome, page turns), the Studio schema and its generated
 # types, and formatting.
 name: Check
 

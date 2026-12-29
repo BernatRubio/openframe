@@ -12,16 +12,20 @@
     "check": "bun run typecheck && bun run test"
   },
   "dependencies": {
+    "@hyzyla/pdfium": "^3.0.1",
     "@portabletext/to-html": "^6.0.0",
     "@sanity/client": "^8.18.0",
     "@sanity/image-url": "^2.2.0",
     "astro": "^7.5.3",
     "groq": "^7.1.0",
+    "page-flip": "^2.0.7",
+    "sharp": "^0.35.5",
     "studio": "workspace:*"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "bun-types": "^1.5.0",
+    "playwright-core": "^1.66.1",
     "typescript": "^6.0.3"
   }
 }

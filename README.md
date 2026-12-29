@@ -19,7 +19,7 @@ flowchart LR
 
 - **Content** lives in Sanity. The Designer edits it in the Studio at `openframe.sanity.studio`. Images and PDFs are stored in Sanity too.
 - **Videos** are too heavy for Sanity. They are uploaded straight to a Cloudflare R2 bucket, and a GitHub Action converts them into web-ready versions.
-- **The site** is a static Astro build. It will be hosted on Cloudflare Pages and rebuilt whenever the Designer publishes, but it isn't deployed yet. Books are still a grey box: their viewer ([ADR-0004](docs/adr/0004-book-as-pdf-flip-viewer.md)) isn't built yet.
+- **The site** is a static Astro build. It will be hosted on Cloudflare Pages and rebuilt whenever the Designer publishes, but it isn't deployed yet. The build turns each Book's PDF into page images ([ADR-0009](docs/adr/0009-book-pages-rendered-at-build.md)), which visitors flip through.
 
 The words used across the code and docs (Project, Visual Media, Master, Rendition…) are defined in [`GLOSSARY.md`](GLOSSARY.md). The reasons behind the main choices are in [`docs/adr/`](docs/adr).
 
@@ -36,7 +36,7 @@ The words used across the code and docs (Project, Visual Media, Master, Renditio
 
 ## Working on it
 
-You need [Bun](https://bun.com) 1.5 and Node 24, which the Astro, Sanity and Cloudflare commands run on ([ADR-0008](docs/adr/0008-bun-toolchain.md)). The video tests also need ffmpeg; without it they're skipped (CI always runs them).
+You need [Bun](https://bun.com) 1.5 and Node 24, which the Astro, Sanity and Cloudflare commands run on ([ADR-0008](docs/adr/0008-bun-toolchain.md)). The video tests also need ffmpeg, and the Book's page-turning tests need Chrome, Chromium or Brave; without them they're skipped (CI always runs them).
 
 ```sh
 bun install
@@ -54,5 +54,5 @@ Setting up the Sanity project, Cloudflare and the credentials for the first time
 ## What the Designer can upload
 
 - **Images**, at full resolution. The site asks Sanity for resized versions.
-- **PDFs** for a Project's Book, exported for screen, because visitors download the whole file.
+- **PDFs** for a Project's Book, at any size, because visitors only load images of the pages. Crop marks are cut off if the PDF declares its trim box, and double-page spreads are split in two if the cover is a single page.
 - **Videos**, as the exported file (ProRes or H.264, `.mov` or `.mp4`), up to 5.3 GB. They are ready to watch a few minutes after uploading. The original isn't kept, so the Designer should keep their own copy.

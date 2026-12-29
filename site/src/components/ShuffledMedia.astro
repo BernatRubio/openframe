@@ -1,6 +1,6 @@
 ---
 import type {Media} from '../media.ts'
-import {r2Url} from '../urls.ts'
+import {MIDDLE_SIZES, r2Url} from '../urls.ts'
 import Image from './Image.astro'
 
 interface Props {
@@ -11,7 +11,7 @@ interface Props {
 
 const {items, layout} = Astro.props
 
-/** The still image that stands for a piece of media: a video shows its Poster, a Slideshow its first image. */
+/** The Sanity image that stands for a piece of media: a video shows its Poster, a Slideshow its first image. */
 const stillOf = (media: Media) =>
   media.kind === 'image'
     ? media.image
@@ -21,8 +21,17 @@ const stillOf = (media: Media) =>
         ? media.poster
         : undefined
 
+/** The same for media whose image isn't in Sanity: a Poster picked from the video, or a Book's first page. */
+const otherStillOf = (media: Media) =>
+  media.kind === 'book'
+    ? {...media.cover, sizes}
+    : media.kind === 'video' && media.posterKey
+      ? {src: r2Url(media.posterKey)}
+      : undefined
+
+// In the grid too, twice the width they're shown at on wide windows, for fine detail (see MIDDLE_SIZES).
 const sizes =
-  layout === 'grid' ? '(min-width: 900px) 22vw, 50vw' : '(min-width: 900px) 50vw, 100vw'
+  layout === 'grid' ? '(min-width: 900px) 44vw, 50vw' : MIDDLE_SIZES
 ---
 
 {
@@ -32,13 +41,14 @@ const sizes =
     <ul class={layout}>
       {items.map(({title, slug, media}) => {
         const still = stillOf(media)
+        const otherStill = otherStillOf(media)
         return (
           <li style={`--ratio: ${media.ratio}`}>
             <a href={`/projects/${slug}`} aria-label={`${title}, ${media.kind}`}>
               {still ? (
                 <Image image={still} sizes={sizes} />
-              ) : media.kind === 'video' && media.posterKey ? (
-                <img src={r2Url(media.posterKey)} alt="" loading="lazy" decoding="async" />
+              ) : otherStill ? (
+                <img {...otherStill} alt="" loading="lazy" decoding="async" />
               ) : (
                 <span>
                   {title}, {media.kind}

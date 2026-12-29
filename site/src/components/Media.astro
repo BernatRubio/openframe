@@ -1,6 +1,7 @@
 ---
 import type {Media} from '../media.ts'
-import {imageUrl, r2Url} from '../urls.ts'
+import {fittedSizes, imageUrl, r2Url} from '../urls.ts'
+import Book from './Book.astro'
 import Image from './Image.astro'
 import Slideshow from './Slideshow.astro'
 
@@ -10,12 +11,11 @@ interface Props {
 }
 
 const {media, title} = Astro.props
-const sizes = '(min-width: 900px) 50vw, 100vw'
 ---
 
-{media.kind === 'image' && <Image image={media.image} sizes={sizes} />}
-{media.kind === 'slideshow' && <Slideshow images={media.images} ratio={media.ratio} sizes={sizes} />}
-{media.kind === 'book' && <div class="box">{title}, book</div>}
+{media.kind === 'image' && <Image image={media.image} sizes={fittedSizes(media.ratio)} />}
+{media.kind === 'slideshow' && <Slideshow images={media.images} ratio={media.ratio} sizes={fittedSizes(media.ratio)} />}
+{media.kind === 'book' && <Book pages={media.pages} ratio={media.ratio} />}
 {
   media.kind === 'video' && (
     <video
@@ -45,13 +45,6 @@ const sizes = '(min-width: 900px) 50vw, 100vw'
 }
 
 <style>
-  .box {
-    aspect-ratio: 3 / 4;
-    padding: 8px;
-    background: var(--empty);
-    color: var(--quiet);
-  }
-
   video {
     display: block;
     width: 100%;

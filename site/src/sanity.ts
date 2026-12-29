@@ -2,6 +2,7 @@ import {createClient} from '@sanity/client'
 import {SANITY_DATASET, SANITY_PROJECT_ID} from 'astro:env/server'
 import {defineQuery} from 'groq'
 import type {CvQueryResult, DisciplinesQueryResult, ProjectsQueryResult} from 'studio/types'
+import {renderBook} from './book.ts'
 
 const client = createClient({
   projectId: SANITY_PROJECT_ID,
@@ -48,7 +49,7 @@ const projectsQuery = defineQuery(`
       caption, showInDiscipline, showOnHomepage, ${placementFields},
       images[defined(asset)]{_key, ${imageFields}}
     },
-    book{caption, showInDiscipline, showOnHomepage, ${placementFields}, "hasPdf": defined(pdf.asset)},
+    book{caption, showInDiscipline, showOnHomepage, ${placementFields}, "pdf": pdf.asset->{_id, url}},
     manifesto{text, image{${imageFields}}},
     references
   }
@@ -62,5 +63,16 @@ const cvQuery = defineQuery(`
 `)
 
 export const getDisciplines = () => client.fetch<DisciplinesQueryResult>(disciplinesQuery)
-export const getProjects = () => client.fetch<ProjectsQueryResult>(projectsQuery)
 export const getCv = () => client.fetch<CvQueryResult>(cvQuery)
+
+/** The Projects, with their Books' pages rendered. */
+export async function getProjects() {
+  const projects = await client.fetch<ProjectsQueryResult>(projectsQuery)
+  const withBooks = []
+  // One Book at a time: a PDF and its pages take hundreds of MB of memory.
+  for (const {book, ...project} of projects) {
+    const rendered = book?.pdf ? await renderBook(book.pdf) : null
+    withBooks.push({...project, book: book && {...book, rendered}})
+  }
+  return withBooks
+}

@@ -1,6 +1,6 @@
 {
   "extends": "astro/tsconfigs/strict",
-  "compilerOptions": {"types": ["bun-types/vitest"]},
+  "compilerOptions": {"types": ["bun-types", "bun-types/vitest"]},
   "include": [".astro/types.d.ts", "src", "astro.config.ts"],
   "exclude": ["dist"]
 }

@@ -10,7 +10,7 @@ function bookProblem(book: Book | undefined) {
     : undefined
 }
 
-/** A publication supplied as one PDF, shown as pages you can flip (ADR-0004). */
+/** A publication supplied as one PDF, shown as pages you can flip (ADR-0009). */
 export const book = defineType({
   name: 'book',
   title: 'Book',
@@ -22,7 +22,8 @@ export const book = defineType({
       name: 'pdf',
       title: 'PDF',
       type: 'file',
-      description: 'Visitors download the whole PDF, so export it for screen, not for print.',
+      description:
+        'Shown as pages you can flip. A new PDF takes a little longer to appear on the site.',
       options: {accept: 'application/pdf'},
     }),
     ...placementFields,

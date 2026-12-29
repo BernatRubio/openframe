@@ -4,11 +4,21 @@ import {croppedSize, type SiteImage} from './media.ts'
 
 const builder = createImageUrlBuilder({projectId: SANITY_PROJECT_ID, dataset: SANITY_DATASET})
 
-const WIDTHS = [400, 800, 1200, 1600, 2400]
+const WIDTHS = [400, 800, 1200, 1600, 2000, 2400]
+
+/**
+ * The `sizes` of images in the middle column. On wide windows that's only half the window, but photos matter most
+ * here: asking for twice as much keeps fine detail when the browser shrinks them.
+ */
+export const MIDDLE_SIZES = '100vw'
+
+/** The same on a Project's page, where they're at most 85% of the window's height (see its CSS). */
+export const fittedSizes = (ratio: number) => `min(100vw, ${Math.round(170 * ratio)}vh)`
 
 /** A resized version, with the Designer's crop, in the best format the browser takes. */
 export const imageUrl = (image: SiteImage, width: number) =>
-  builder.image(image).width(width).fit('max').auto('format').url()
+  // Sanity's default quality smooths the grain and texture out of photos, most of all in AVIF.
+  builder.image(image).width(width).fit('max').auto('format').quality(90).url()
 
 /** Every width worth offering, never larger than the original. */
 export function srcset(image: SiteImage) {

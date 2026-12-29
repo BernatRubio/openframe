@@ -7,8 +7,9 @@ import Links from '../../components/Links.astro'
 import Image from '../../components/Image.astro'
 import Media from '../../components/Media.astro'
 import Layout from '../../layouts/Layout.astro'
-import {mediaOf} from '../../media.ts'
+import {mediaOf, ratioOf} from '../../media.ts'
 import {getProjects} from '../../sanity.ts'
+import {fittedSizes} from '../../urls.ts'
 
 export async function getStaticPaths() {
   return (await getProjects()).map(({slug}) => ({params: {slug}}))
@@ -35,7 +36,7 @@ const hasManifesto = manifesto?.text?.length || manifesto?.image?.asset
   <div class="middle stack">
     {
       mediaOf(project).map((media) => (
-        <figure>
+        <figure class={media.kind === 'book' ? undefined : 'fitted'} style={`--ratio: ${media.ratio}`}>
           <Media media={media} title={title} />
           {media.caption && <Caption caption={media.caption} />}
         </figure>
@@ -48,7 +49,9 @@ const hasManifesto = manifesto?.text?.length || manifesto?.image?.asset
           <h2>Manifesto</h2>
           {manifesto.text && <div class="prose" set:html={toHTML(manifesto.text)} />}
           {manifesto.image?.asset && (
-            <Image image={manifesto.image} sizes="(min-width: 900px) 50vw, 100vw" />
+            <div class="fitted" style={`--ratio: ${ratioOf(manifesto.image)}`}>
+              <Image image={manifesto.image} sizes={fittedSizes(ratioOf(manifesto.image))} />
+            </div>
           )}
         </section>
       )
@@ -69,3 +72,11 @@ const hasManifesto = manifesto?.text?.length || manifesto?.image?.asset
     }
   </div>
 </Layout>
+
+<style>
+  /* Tall media would otherwise be cut off by the window. Its caption keeps the same width. */
+  .fitted {
+    width: min(100%, 85svh * var(--ratio));
+    margin-inline: auto;
+  }
+</style>
