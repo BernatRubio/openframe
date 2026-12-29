@@ -46,7 +46,8 @@ export function croppedSize({dimensions, crop}: Pick<SiteImage, 'dimensions' | '
   }
 }
 
-const ratioOf = (image: SiteImage) => {
+/** Width ÷ height, once cropped. */
+export const ratioOf = (image: SiteImage) => {
   const size = croppedSize(image)
   return size ? size.width / size.height : 1
 }

@@ -1,6 +1,6 @@
 ---
 import type {Media} from '../media.ts'
-import {r2Url} from '../urls.ts'
+import {MIDDLE_SIZES, r2Url} from '../urls.ts'
 import Image from './Image.astro'
 
 interface Props {
@@ -29,8 +29,9 @@ const otherStillOf = (media: Media) =>
       ? {src: r2Url(media.posterKey)}
       : undefined
 
+// In the grid too, twice the width they're shown at on wide windows, for fine detail (see MIDDLE_SIZES).
 const sizes =
-  layout === 'grid' ? '(min-width: 900px) 22vw, 50vw' : '(min-width: 900px) 50vw, 100vw'
+  layout === 'grid' ? '(min-width: 900px) 44vw, 50vw' : MIDDLE_SIZES
 ---
 
 {
