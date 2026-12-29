@@ -7,6 +7,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "deploy": "astro build && wrangler deploy",
     "typecheck": "astro check",
     "test": "bun test",
     "check": "bun run typecheck && bun run test"
@@ -27,6 +28,7 @@
     "@astrojs/check": "^0.9.12",
     "bun-types": "^1.5.0",
     "playwright-core": "^1.66.1",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "wrangler": "~4.176.0"
   }
 }

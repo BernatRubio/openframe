@@ -19,7 +19,7 @@ flowchart LR
 
 - **Content** lives in Sanity. The Designer edits it in the Studio at `openframe.sanity.studio`. Images and PDFs are stored in Sanity too.
 - **Videos** are too heavy for Sanity. They are uploaded straight to a Cloudflare R2 bucket, and a GitHub Action converts them into web-ready versions.
-- **The site** is a static Astro build. It will be hosted on Cloudflare Pages and rebuilt whenever the Designer publishes, but it isn't deployed yet. The build turns each Book's PDF into page images ([ADR-0009](docs/adr/0009-book-pages-rendered-at-build.md)), which visitors flip through.
+- **The site** is a static Astro build. It isn't launched yet: a preview is at [openframe.oopenframee.workers.dev](https://openframe.oopenframee.workers.dev), [deployed by hand](docs/operations.md#site). The build turns each Book's PDF into page images ([ADR-0009](docs/adr/0009-book-pages-rendered-at-build.md)), which visitors flip through.
 
 The words used across the code and docs (Project, Visual Media, Master, Rendition…) are defined in [`GLOSSARY.md`](GLOSSARY.md). The reasons behind the main choices are in [`docs/adr/`](docs/adr).
 
