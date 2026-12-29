@@ -1,5 +1,6 @@
 import {createImageUrlBuilder} from '@sanity/image-url'
 import {SANITY_DATASET, SANITY_PROJECT_ID, VIDEO_BASE_URL} from 'astro:env/server'
+import {publicUrl} from 'video'
 import {croppedSize, type SiteImage} from './media.ts'
 
 const builder = createImageUrlBuilder({projectId: SANITY_PROJECT_ID, dataset: SANITY_DATASET})
@@ -29,4 +30,4 @@ export function srcset(image: SiteImage) {
 }
 
 /** The public address of a Rendition or a Poster (ADR-0003). */
-export const r2Url = (key: string) => `${VIDEO_BASE_URL.replace(/\/+$/, '')}/${key}`
+export const r2Url = (key: string) => publicUrl(VIDEO_BASE_URL, key)

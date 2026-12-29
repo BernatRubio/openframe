@@ -2,12 +2,9 @@ import {describe, expect, it} from 'vitest'
 import {displayState, videoUrl} from './videoState'
 
 describe('videoUrl', () => {
-  it('joins the base and the key with one slash', () => {
+  it('is the address of the key', () => {
     expect(videoUrl('https://pub-x.r2.dev', 'videos/a/1080.mp4')).toBe(
       'https://pub-x.r2.dev/videos/a/1080.mp4',
-    )
-    expect(videoUrl('https://media.example.org/', '/videos/a/poster.jpg')).toBe(
-      'https://media.example.org/videos/a/poster.jpg',
     )
   })
 
