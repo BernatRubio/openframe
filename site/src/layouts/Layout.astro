@@ -45,7 +45,8 @@ const menu = menuOf(disciplines, projects, path)
     {description && <meta property="og:description" content={description} />}
     {image && <meta property="og:image" content={image} />}
     {image && <meta name="twitter:card" content="summary_large_image" />}
-    <Font cssVariable="--font" />
+    {/* Preloaded, or every page would first show the menu in Arial, which has other widths. */}
+    <Font cssVariable="--font" preload={[{subset: 'latin'}]} />
   </head>
   <body>
     <a class="skip" href="#content">Skip to content</a>
