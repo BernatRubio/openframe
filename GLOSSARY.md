@@ -51,7 +51,7 @@ A Discipline's page, showing the Visual Media, Slideshows and Books the Designer
 _Avoid_: Category page, gallery
 
 **Menu**:
-The list of links on every page: the Disciplines the Designer chose to show, then Bio, which opens the CV.
+The list of links on every page: the Homepage, the Disciplines the Designer chose to show, then Bio, which opens the CV. The current Discipline also lists its Projects.
 _Avoid_: Navigation, sidebar, header
 
 **Reference**:

@@ -1,10 +1,10 @@
 ---
 import {Font} from 'astro:assets'
-import {getDisciplines} from '../sanity.ts'
+import {getDisciplines, getProjects} from '../sanity.ts'
 
 interface Props {
   title?: string
-  /** The Disciplines this page belongs to, underlined in the menu. */
+  /** The Disciplines this page belongs to, marked in the menu. */
   disciplineIds?: string[] | null
 }
 
@@ -12,11 +12,20 @@ interface Props {
 const SITE_NAME = 'openframe'
 
 const {title, disciplineIds} = Astro.props
-const menu = (await getDisciplines()).filter((discipline) => discipline.showInMenu)
+const [disciplines, projects] = await Promise.all([getDisciplines(), getProjects()])
 const path = Astro.url.pathname.replace(/\/$/, '')
 // "page" is the page itself; "true" is a Discipline the current Project belongs to.
-const current = (href: string, isParent = false) =>
+const current = (href: string, isParent = false): 'page' | 'true' | undefined =>
   path === href ? 'page' : isParent ? 'true' : undefined
+const menu = disciplines
+  .filter((discipline) => discipline.showInMenu)
+  .map(({_id, name, slug}) => {
+    const href = `/disciplines/${slug}`
+    const isCurrent = current(href, disciplineIds?.includes(_id))
+    // Only the Discipline you're in lists its Projects.
+    const open = isCurrent ? projects.filter((project) => project.disciplineIds?.includes(_id)) : []
+    return {name, href, isCurrent, open}
+  })
 ---
 
 <!doctype html>
@@ -30,18 +39,37 @@ const current = (href: string, isParent = false) =>
   <body>
     <a class="skip" href="#content">Skip to content</a>
     <nav aria-label="Menu">
-      <a href="/" aria-current={current('')}>{SITE_NAME}</a>
-      {
-        menu.map(({_id, name, slug}) => (
-          <a
-            href={`/disciplines/${slug}`}
-            aria-current={current(`/disciplines/${slug}`, disciplineIds?.includes(_id))}
-          >
-            {name}
-          </a>
-        ))
-      }
-      <a href="/bio" aria-current={current('/bio')}>Bio</a>
+      <ul>
+        <li>
+          <a href="/" aria-current={current('')}>{SITE_NAME}</a>
+        </li>
+        {
+          menu.map(({name, href, isCurrent, open}) => (
+            <li>
+              <a href={href} aria-current={isCurrent}>
+                {name}
+              </a>
+              {open.length > 0 && (
+                <ul>
+                  {open.map((project) => (
+                    <li>
+                      <a
+                        href={`/projects/${project.slug}`}
+                        aria-current={current(`/projects/${project.slug}`)}
+                      >
+                        {project.title}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          ))
+        }
+        <li>
+          <a href="/bio" aria-current={current('/bio')}>bio</a>
+        </li>
+      </ul>
     </nav>
     <main id="content" tabindex="-1">
       <slot />
@@ -51,10 +79,12 @@ const current = (href: string, isParent = false) =>
 
 <style is:global>
   :root {
-    --page: #ffffff;
-    --ink: #000000;
-    --quiet: #666666;
-    --empty: #f0f0f0;
+    /* The Designer's palette. */
+    --page: #ede4dc;
+    --ink: #1e1b19;
+    --red: #9e2a1e;
+    --quiet: #69605a;
+    --empty: #cfc6c0;
     --gap: 16px;
   }
 
@@ -66,11 +96,11 @@ const current = (href: string, isParent = false) =>
     padding: 0;
   }
 
-  /* One type size everywhere: hierarchy comes from position, weight and space. */
+  /* One type size everywhere: hierarchy comes from position and space. Bold and red mark only where you are. */
   body {
     background: var(--page);
     color: var(--ink);
-    font: 500 1rem/1.35 var(--font);
+    font: 400 0.9375rem/1.3 var(--font);
     -webkit-text-size-adjust: 100%;
   }
 
@@ -78,7 +108,6 @@ const current = (href: string, isParent = false) =>
   h2,
   h3 {
     font: inherit;
-    font-weight: 700;
   }
 
   ul {
@@ -88,6 +117,10 @@ const current = (href: string, isParent = false) =>
   a {
     color: inherit;
     text-underline-offset: 0.2em;
+  }
+
+  a:hover {
+    color: var(--red);
   }
 
   :focus-visible {
@@ -118,33 +151,37 @@ const current = (href: string, isParent = false) =>
   }
 
   nav {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 4px;
     padding: var(--gap);
-    font-weight: 700;
+  }
+
+  nav > ul > li + li {
+    margin-top: 6px;
+  }
+
+  nav ul ul {
+    padding-left: var(--gap);
   }
 
   nav a {
     text-decoration: none;
   }
 
-  nav a[aria-current]:not([href='/']),
-  nav a:hover {
-    text-decoration: underline;
+  nav a[aria-current],
+  .here {
+    color: var(--red);
+    font-weight: 700;
   }
 
+  /* Easier to touch, without a long list pushing the media off a phone's screen. */
   @media (pointer: coarse) {
-    nav {
-      gap: 0;
+    nav > ul > li + li {
+      margin-top: 0;
     }
 
     nav a {
       display: flex;
       align-items: center;
-      min-width: 44px;
-      min-height: 44px;
+      min-height: 32px;
     }
   }
 
@@ -175,15 +212,12 @@ const current = (href: string, isParent = false) =>
   }
 
   @media (min-width: 900px) {
-    body {
-      font-size: 0.9375rem;
-    }
-
     nav {
       position: fixed;
       top: 0;
       left: 0;
-      width: 25%;
+      /* The three columns left of .middle, and the space around them. */
+      max-width: calc((100% - var(--gap) * 13) / 4 + var(--gap) * 4);
       max-height: 100vh;
       overflow-y: auto;
     }
