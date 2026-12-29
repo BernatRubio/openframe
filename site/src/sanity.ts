@@ -62,11 +62,19 @@ const cvQuery = defineQuery(`
   }
 `)
 
-export const getDisciplines = () => client.fetch<DisciplinesQueryResult>(disciplinesQuery)
-export const getCv = () => client.fetch<CvQueryResult>(cvQuery)
+/** Reads once per build, so every page shows the same content. `astro dev` reads again for each page. */
+function oncePerBuild<T>(read: () => Promise<T>) {
+  let result: Promise<T> | undefined
+  return () => (import.meta.env.DEV ? read() : (result ??= read()))
+}
+
+export const getDisciplines = oncePerBuild(() =>
+  client.fetch<DisciplinesQueryResult>(disciplinesQuery),
+)
+export const getCv = oncePerBuild(() => client.fetch<CvQueryResult>(cvQuery))
 
 /** The Projects, with their Books' pages rendered. */
-export async function getProjects() {
+export const getProjects = oncePerBuild(async () => {
   const projects = await client.fetch<ProjectsQueryResult>(projectsQuery)
   const withBooks = []
   // One Book at a time: a PDF and its pages take hundreds of MB of memory.
@@ -75,4 +83,4 @@ export async function getProjects() {
     withBooks.push({...project, book: book && {...book, rendered}})
   }
   return withBooks
-}
+})
