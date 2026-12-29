@@ -1,0 +1,16 @@
+// The Worker that serves the built site (ADR-0002). It has no code, only files. Deploy: bun --cwd=site run deploy
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "openframe",
+  "compatibility_date": "2026-12-01",
+  // The Designer's Cloudflare account. Not a secret.
+  "account_id": "1a23beed0e9090ee2f80ac59aa7e71ed",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./dist",
+    // Answers wrong addresses with 404.astro.
+    "not_found_handling": "404-page",
+    // The site links to /bio, not /bio/. The default would redirect every click.
+    "html_handling": "drop-trailing-slash",
+  },
+}

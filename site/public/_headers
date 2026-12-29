@@ -1,0 +1,3 @@
+# Keeps the preview address out of search engines. A custom domain isn't affected.
+https://:worker.:account.workers.dev/*
+  X-Robots-Tag: noindex

@@ -23,7 +23,7 @@ One practice, many fields. The same person and sensibility run through fashion, 
 
 ## Operating Context
 
-- Content is edited in Sanity. Publishing will trigger a rebuild of the static site, so changes will appear after about a minute, with no live preview (ADR-0002). The site isn't deployed yet.
+- Content is edited in Sanity. The site is static and has no live preview (ADR-0002). Until launch it's a preview deployed by hand, so published changes appear after the Developer's next deploy. Later, publishing will trigger the rebuild.
 - The Designer decides what appears: which media show on the Homepage and in Discipline sections, and which Disciplines are in the Menu. They don't control the order of shuffled media or any layout.
 
 ## Capabilities and Constraints

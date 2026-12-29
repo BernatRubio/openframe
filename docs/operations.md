@@ -17,6 +17,16 @@ Before deploying, `studio/.env` needs the two video settings as well as the proj
 
 Both are compiled into the Studio. That's fine, because neither is a secret.
 
+### Site
+
+```sh
+bun --cwd=site run deploy    # publishes https://openframe.oopenframee.workers.dev
+```
+
+It needs `site/.env` (see [setup.md](setup.md#1-sanity)) and the same Cloudflare login as the [Worker](#worker). Its settings are in `site/wrangler.jsonc`.
+
+Deploy again to show what the Designer has published since the last time: nothing rebuilds the site on its own yet. Anyone with the address can open it, but `site/public/_headers` keeps it out of search engines.
+
 ### Worker
 
 Log in to Cloudflare with your own account, which is a member of the Designer's, then deploy:
