@@ -25,7 +25,7 @@ const sizes =
         const {still} = media
         return (
           <li style={`--ratio: ${media.ratio}`}>
-            <a href={`/projects/${slug}`} aria-label={`${title}, ${media.kind}`}>
+            <a href={`/projects/${slug}`} aria-label={`${title}, ${(media.kind === 'image' && media.image.alt) || media.kind}`}>
               {still && 'image' in still ? (
                 <Image image={still.image} sizes={sizes} />
               ) : still ? (
