@@ -4,3 +4,7 @@
 export const masterKey = (uploadId: string) => `masters/${uploadId}`
 export const renditionKey = (uploadId: string, name: string) => `videos/${uploadId}/${name}.mp4`
 export const posterKey = (uploadId: string) => `videos/${uploadId}/poster.jpg`
+
+/** The public address of a stored file. Tolerates a trailing slash on the base and a leading slash on the key. */
+export const publicUrl = (base: string, key: string) =>
+  `${base.replace(/\/+$/, '')}/${key.replace(/^\/+/, '')}`

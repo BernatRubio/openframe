@@ -13,23 +13,26 @@ export type RenderedBook = {
   pages: {src: string; alt: string}[]
 }
 
+/** The picture that stands for a piece of media: from Sanity, a file in R2 or a Book's cover. */
+export type Still = {image: SiteImage} | {key: string} | {cover: RenderedBook['cover']}
+
 type Content =
   | {kind: 'image'; image: SiteImage}
   | {
       kind: 'video'
       /** R2 keys, largest first. */
       sources: string[]
-      poster: SiteImage | null
-      posterKey: string | null
     }
   | {kind: 'slideshow'; images: SiteImage[]}
-  | {kind: 'book'; cover: RenderedBook['cover']; pages: RenderedBook['pages']}
+  | {kind: 'book'; pages: RenderedBook['pages']}
 
 /** A piece of a Project's media: an image, a video, its Slideshow or its Book. */
 export type Media = Content & {
   key: string
   /** Width ÷ height */
   ratio: number
+  /** Missing when a video has no Poster. */
+  still: Still | undefined
   caption: Caption | null
   /** The Disciplines whose sections show it. */
   disciplineIds: string[]
@@ -65,6 +68,7 @@ export function mediaOf({
   const add = (
     key: string,
     ratio: number,
+    still: Still | undefined,
     item: {
       caption: Caption | null
       showInDiscipline: boolean | null
@@ -77,6 +81,7 @@ export function mediaOf({
       ...content,
       key,
       ratio,
+      still,
       caption: item.caption,
       disciplineIds: item.showInDiscipline
         ? disciplinesShowing(item.onlyIn, disciplineIds ?? [])
@@ -86,21 +91,23 @@ export function mediaOf({
 
   if (book?.rendered) {
     const {ratio, cover, pages} = book.rendered
-    add('book', ratio, book, {kind: 'book', cover, pages})
+    add('book', ratio, {cover}, book, {kind: 'book', pages})
   }
   for (const item of visualMedia ?? []) {
     if (item._type === 'video') {
       const sources = (item.sources ?? []).flatMap(({key}) => key ?? [])
       if (item.status !== 'ready' || sources.length === 0) continue
       const {poster, posterKey} = item
-      add(item._key, item.aspectRatio || 1, item, {kind: 'video', sources, poster, posterKey})
+      // The Designer's own Poster replaces the automatic one (ADR-0003).
+      const still = poster?.asset ? {image: poster} : posterKey ? {key: posterKey} : undefined
+      add(item._key, item.aspectRatio || 1, still, item, {kind: 'video', sources})
     } else if (item.asset) {
-      add(item._key, ratioOf(item), item, {kind: 'image', image: item})
+      add(item._key, ratioOf(item), {image: item}, item, {kind: 'image', image: item})
     }
   }
   if (slideshow?.images?.[0]) {
     const {images} = slideshow
-    add('slideshow', ratioOf(images[0]), slideshow, {kind: 'slideshow', images})
+    add('slideshow', ratioOf(images[0]), {image: images[0]}, slideshow, {kind: 'slideshow', images})
   }
   return media
 }

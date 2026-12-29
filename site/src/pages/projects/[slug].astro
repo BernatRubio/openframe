@@ -23,7 +23,7 @@ const type = PROJECT_TYPES.find(({value}) => value === project.type)?.title
 const hasManifesto = manifesto?.text?.length || manifesto?.image?.asset
 ---
 
-<Layout title={title} disciplineIds={project.disciplineIds}>
+<Layout title={title}>
   <header class="aside stack">
     <div>
       <h1 class="here">{title}</h1>

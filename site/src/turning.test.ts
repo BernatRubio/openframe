@@ -1,7 +1,11 @@
 // Turns a small Book in a real browser, because page-flip needs a layout. Skipped where there's none; CI has Chrome.
 import {readFile} from 'node:fs/promises'
+import {setDefaultTimeout} from 'bun:test'
 import {chromium, type Browser, type Page} from 'playwright-core'
 import {afterAll, beforeAll, describe, expect, it} from 'vitest'
+
+// Real turns take seconds, and more when CI encodes videos at the same time.
+setDefaultTimeout(20_000)
 
 const executablePath = ['google-chrome', 'chromium', 'brave-browser']
   .map((name) => Bun.which(name))

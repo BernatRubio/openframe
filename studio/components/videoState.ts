@@ -1,12 +1,10 @@
-import type {Video} from 'video'
+import {publicUrl, type Video} from 'video'
 
 /**
  * The public URL of an R2 object, or undefined when the bucket's address isn't configured or there's no key.
- * Tolerates a trailing slash on the base and a leading slash on the key.
  */
 export function videoUrl(base: string | undefined, key: string | undefined) {
-  if (!base || !key) return undefined
-  return `${base.replace(/\/+$/, '')}/${key.replace(/^\/+/, '')}`
+  return base && key ? publicUrl(base, key) : undefined
 }
 
 /** An upload running in this browser window, as the upload manager (videoUpload.ts) reports it. */

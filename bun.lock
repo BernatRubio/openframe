@@ -28,6 +28,7 @@
         "page-flip": "^2.0.7",
         "sharp": "^0.35.5",
         "studio": "workspace:*",
+        "video": "workspace:*",
       },
       "devDependencies": {
         "@astrojs/check": "^0.9.12",
