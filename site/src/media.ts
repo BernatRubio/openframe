@@ -4,6 +4,15 @@ import type {Caption, ProjectsQueryResult} from 'studio/types'
 type Project = ProjectsQueryResult[number]
 export type SiteImage = NonNullable<NonNullable<Project['manifesto']>['image']>
 
+/** A Book's pages as images, in reading order (ADR-0009). */
+export type RenderedBook = {
+  /** Width ÷ height of one page */
+  ratio: number
+  /** The first page, also in a small size. */
+  cover: {src: string; srcset: string}
+  pages: {src: string; alt: string}[]
+}
+
 type Content =
   | {kind: 'image'; image: SiteImage}
   | {
@@ -14,7 +23,7 @@ type Content =
       posterKey: string | null
     }
   | {kind: 'slideshow'; images: SiteImage[]}
-  | {kind: 'book'}
+  | {kind: 'book'; cover: RenderedBook['cover']; pages: RenderedBook['pages']}
 
 /** A piece of a Project's media: an image, a video, its Slideshow or its Book. */
 export type Media = Content & {
@@ -26,9 +35,6 @@ export type Media = Content & {
   disciplineIds: string[]
   showOnHomepage: boolean
 }
-
-// shortcut: a PDF's page size isn't stored, so every Book is 3:4 until the Book viewer reads the real one.
-const BOOK_RATIO = 3 / 4
 
 /** The image's size in pixels once the Designer's crop is applied. */
 export function croppedSize({dimensions, crop}: Pick<SiteImage, 'dimensions' | 'crop'>) {
@@ -45,13 +51,15 @@ const ratioOf = (image: SiteImage) => {
   return size ? size.width / size.height : 1
 }
 
-/** Everything a Project can show, in Studio order. Leaves out empty media and videos that aren't ready. */
+/** Everything a Project can show: its Book, then the rest in Studio order. Leaves out empty media and what isn't ready to show. */
 export function mediaOf({
   disciplineIds,
   visualMedia,
   slideshow,
   book,
-}: Pick<Project, 'disciplineIds' | 'visualMedia' | 'slideshow' | 'book'>): Media[] {
+}: Pick<Project, 'disciplineIds' | 'visualMedia' | 'slideshow'> & {
+  book: (Omit<NonNullable<Project['book']>, 'pdf'> & {rendered: RenderedBook | null}) | null
+}): Media[] {
   const media: Media[] = []
   const add = (
     key: string,
@@ -75,6 +83,10 @@ export function mediaOf({
       showOnHomepage: item.showOnHomepage === true,
     })
 
+  if (book?.rendered) {
+    const {ratio, cover, pages} = book.rendered
+    add('book', ratio, book, {kind: 'book', cover, pages})
+  }
   for (const item of visualMedia ?? []) {
     if (item._type === 'video') {
       const sources = (item.sources ?? []).flatMap(({key}) => key ?? [])
@@ -89,6 +101,5 @@ export function mediaOf({
     const {images} = slideshow
     add('slideshow', ratioOf(images[0]), slideshow, {kind: 'slideshow', images})
   }
-  if (book?.hasPdf) add('book', BOOK_RATIO, book, {kind: 'book'})
   return media
 }

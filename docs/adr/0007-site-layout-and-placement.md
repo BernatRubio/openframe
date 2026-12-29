@@ -15,6 +15,6 @@ The site follows the layout of [noahpdillon.com](https://noahpdillon.com/): a sm
 
 ## Consequences
 
-- The Designer can't control the order of media on those pages, only what appears. Inside a Project the Studio's order is kept.
+- The Designer can't control the order of media on those pages, only what appears. Inside a Project its Book is always first, and the rest keeps the Studio's order.
 - The site's queries are typed by the Studio's typegen, so `bun run check` fails when a query and the schema disagree.
 - The `site` package uses TypeScript 6, because `astro check` doesn't support 7 yet.

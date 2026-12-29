@@ -436,7 +436,7 @@ export type DisciplinesQueryResult = Array<{
 
 // Source: ../site/src/sanity.ts
 // Variable: projectsQuery
-// Query: *[_type == "project"] | order(orderRank) {    "title": coalesce(title, "Untitled"),    "slug": coalesce(slug.current, _id),    year,    type,    credits,    "disciplineIds": disciplines[]._ref,    visualMedia[]{      _key, _type, caption, showInDiscipline, showOnHomepage, "onlyIn": onlyInDisciplines[]._ref,      status, aspectRatio, sources, posterKey, poster{  asset, crop, hotspot, alt,  "dimensions": asset->metadata.dimensions{width, height},  "lqip": select(asset->metadata.isOpaque => asset->metadata.lqip)},        asset, crop, hotspot, alt,  "dimensions": asset->metadata.dimensions{width, height},  "lqip": select(asset->metadata.isOpaque => asset->metadata.lqip)    },    slideshow{      caption, showInDiscipline, showOnHomepage, "onlyIn": onlyInDisciplines[]._ref,      images[defined(asset)]{_key,   asset, crop, hotspot, alt,  "dimensions": asset->metadata.dimensions{width, height},  "lqip": select(asset->metadata.isOpaque => asset->metadata.lqip)}    },    book{caption, showInDiscipline, showOnHomepage, "onlyIn": onlyInDisciplines[]._ref, "hasPdf": defined(pdf.asset)},    manifesto{text, image{  asset, crop, hotspot, alt,  "dimensions": asset->metadata.dimensions{width, height},  "lqip": select(asset->metadata.isOpaque => asset->metadata.lqip)}},    references  }
+// Query: *[_type == "project"] | order(orderRank) {    "title": coalesce(title, "Untitled"),    "slug": coalesce(slug.current, _id),    year,    type,    credits,    "disciplineIds": disciplines[]._ref,    visualMedia[]{      _key, _type, caption, showInDiscipline, showOnHomepage, "onlyIn": onlyInDisciplines[]._ref,      status, aspectRatio, sources, posterKey, poster{  asset, crop, hotspot, alt,  "dimensions": asset->metadata.dimensions{width, height},  "lqip": select(asset->metadata.isOpaque => asset->metadata.lqip)},        asset, crop, hotspot, alt,  "dimensions": asset->metadata.dimensions{width, height},  "lqip": select(asset->metadata.isOpaque => asset->metadata.lqip)    },    slideshow{      caption, showInDiscipline, showOnHomepage, "onlyIn": onlyInDisciplines[]._ref,      images[defined(asset)]{_key,   asset, crop, hotspot, alt,  "dimensions": asset->metadata.dimensions{width, height},  "lqip": select(asset->metadata.isOpaque => asset->metadata.lqip)}    },    book{caption, showInDiscipline, showOnHomepage, "onlyIn": onlyInDisciplines[]._ref, "pdf": pdf.asset->{_id, url}},    manifesto{text, image{  asset, crop, hotspot, alt,  "dimensions": asset->metadata.dimensions{width, height},  "lqip": select(asset->metadata.isOpaque => asset->metadata.lqip)}},    references  }
 export type ProjectsQueryResult = Array<{
   title: string | "Untitled";
   slug: string;
@@ -525,7 +525,10 @@ export type ProjectsQueryResult = Array<{
     showInDiscipline: boolean | null;
     showOnHomepage: boolean | null;
     onlyIn: Array<string> | null;
-    hasPdf: false | true;
+    pdf: {
+      _id: string;
+      url: string | null;
+    } | null;
   } | null;
   manifesto: {
     text: RichText | null;

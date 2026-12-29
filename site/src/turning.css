@@ -1,0 +1,21 @@
+/* What turning.ts adds to page-flip's own styles. `turning-closed` is on while a cover closes the Book. */
+
+/* What's left beside the cover: the site, without the turning page's shadow on it. */
+.turning-nothing {
+  background: var(--page);
+}
+
+/* page-flip shows both with inline styles. */
+.stf__parent:not(.turning-closed) .turning-nothing,
+.turning-closed .stf__outerShadow {
+  display: none !important;
+}
+
+/* Sizes are fractions of a pixel, so a hairline of the page underneath would show at its outer edges. */
+.turning-closed .\--simple.\--left {
+  clip-path: inset(1px 0 1px 1px);
+}
+
+.turning-closed .\--simple.\--right {
+  clip-path: inset(1px 1px 1px 0);
+}

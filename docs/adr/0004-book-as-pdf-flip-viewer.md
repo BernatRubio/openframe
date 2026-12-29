@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: superseded by ADR-0009
 ---
 
 # A Book is a PDF rendered client-side as a page-flip viewer

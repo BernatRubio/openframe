@@ -23,8 +23,13 @@ const sources = [
   {_key: '1080', _type: 'rendition' as const, key: 'videos/a/1080.mp4'},
   {_key: '720', _type: 'rendition' as const, key: 'videos/a/720.mp4'},
 ]
+const rendered = {
+  ratio: 0.7,
+  cover: {src: '/books/a/cover.webp', srcset: '/books/a/cover.webp 600w'},
+  pages: [{src: '/books/a/1.webp', alt: 'Page 1'}],
+}
 
-it('lists media in Studio order, then the Slideshow and the Book', () => {
+it('lists the Book, then media in Studio order, then the Slideshow', () => {
   const media = mediaOf({
     disciplineIds: ['fashion', 'editorial'],
     visualMedia: [
@@ -32,20 +37,20 @@ it('lists media in Studio order, then the Slideshow and the Book', () => {
       {...image, ...picture(200, 100), _key: 'i', showOnHomepage: true},
     ],
     slideshow: {...off, images: [{_key: 's', ...picture(100, 200)}]},
-    book: {...off, hasPdf: true, showInDiscipline: true, onlyIn: ['editorial']},
+    book: {...off, rendered, showInDiscipline: true, onlyIn: ['editorial']},
   })
   expect(media.map(({key, kind, ratio}) => [key, kind, ratio])).toEqual([
+    ['book', 'book', 0.7],
     ['v', 'video', 1.5],
     ['i', 'image', 2],
     ['slideshow', 'slideshow', 0.5],
-    ['book', 'book', 0.75],
   ])
-  expect(media[0]).toMatchObject({sources: ['videos/a/1080.mp4', 'videos/a/720.mp4']})
+  expect(media[1]).toMatchObject({sources: ['videos/a/1080.mp4', 'videos/a/720.mp4']})
   expect(media.map((m) => [m.disciplineIds, m.showOnHomepage])).toEqual([
+    [['editorial'], false],
     [['fashion', 'editorial'], false],
     [[], true],
     [[], false],
-    [['editorial'], false],
   ])
 })
 
@@ -68,7 +73,7 @@ it('leaves out empty media and videos that aren’t ready', () => {
       {...video, _key: 'v', status: 'processing'},
     ],
     slideshow: {...off, images: []},
-    book: {...off, hasPdf: false},
+    book: {...off, rendered: null},
   })
   expect(media).toEqual([])
 })

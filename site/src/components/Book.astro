@@ -1,0 +1,191 @@
+---
+import type {RenderedBook} from '../media.ts'
+import '../turning.css'
+
+type Props = Pick<RenderedBook, 'pages' | 'ratio'>
+
+const {pages, ratio} = Astro.props
+---
+
+{/* turning.ts turns the pages. Without JavaScript only the cover shows. */}
+<site-book style={`--ratio: ${ratio}`}>
+  <div class="pages" role="group" aria-label="Book">
+    {pages.map(({src, alt}) => <img src={src} alt={alt} loading="lazy" />)}
+  </div>
+  {
+    pages.length > 1 && (
+      <div class="controls">
+        <input type="range" min="1" max={pages.length} value="1" aria-label="Page" />
+        <output>1 / {pages.length}</output>
+        <button type="button" data-fullscreen hidden>
+          Full screen
+        </button>
+      </div>
+    )
+  }
+</site-book>
+
+<script>
+  import {turning} from '../turning.ts'
+
+  customElements.define(
+    'site-book',
+    class extends HTMLElement {
+      connectedCallback() {
+        const slider = this.querySelector('input')
+        const counter = this.querySelector('output')
+        const fullscreen = this.querySelector<HTMLElement>('[data-fullscreen]')
+        if (!slider || !counter || !fullscreen) return
+
+        const show = (text: string) => {
+          counter.value = `${text} / ${slider.max}`
+          slider.setAttribute('aria-valuetext', counter.value)
+        }
+        const book = turning(
+          this.querySelector<HTMLElement>('.pages')!,
+          Number(this.style.getPropertyValue('--ratio')),
+          (first, last) => {
+            // Left alone on the second page of a spread, or the keyboard couldn't move it past one.
+            if (slider.valueAsNumber !== last) slider.value = String(first)
+            show(first === last ? `${first}` : `${first}–${last}`)
+          },
+        )
+
+        slider.addEventListener('input', () => {
+          book.load(slider.valueAsNumber)
+          show(slider.value)
+        })
+        slider.addEventListener('change', () => book.goTo(slider.valueAsNumber))
+        // From anywhere on the page, except where the arrows already do something else.
+        document.addEventListener('keydown', (event) => {
+          const {key, target, altKey, ctrlKey, metaKey, shiftKey} = event
+          if (key !== 'ArrowLeft' && key !== 'ArrowRight') return
+          if (altKey || ctrlKey || metaKey || shiftKey) return
+          if (target instanceof Element && target.closest('video, site-slideshow')) return
+          // The slider would move one page, which can be on the same spread.
+          event.preventDefault()
+          if (key === 'ArrowLeft') book.previous()
+          else book.next()
+        })
+        // Browsers outline a clicked control at the next key press. Only the keyboard's focus needs an outline.
+        this.addEventListener('focusin', ({target}) => {
+          if (target instanceof Element) {
+            target.classList.toggle('clicked', !target.matches(':focus-visible'))
+          }
+        })
+
+        const inView = new IntersectionObserver(([entry]) => {
+          if (!entry?.isIntersecting) return
+          inView.disconnect()
+          // It's only a hint: if a page's image fails to load, the Book works without it.
+          book.playHint().catch(() => {})
+        })
+        // Right under the pages, so the corner that lifts is in view too.
+        inView.observe(slider)
+
+        fullscreen.hidden = !document.fullscreenEnabled
+        fullscreen.addEventListener('click', () => {
+          void (document.fullscreenElement ? document.exitFullscreen() : this.requestFullscreen())
+        })
+        this.addEventListener('fullscreenchange', () => {
+          fullscreen.textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen'
+          book.layOut()
+        })
+      }
+    },
+  )
+</script>
+
+<style>
+  site-book {
+    display: block;
+    container-type: inline-size;
+    background: var(--page);
+  }
+
+  .pages {
+    position: relative;
+    aspect-ratio: var(--ratio);
+    overflow: hidden;
+    cursor: pointer;
+    touch-action: pan-y;
+  }
+
+  .pages :global(img) {
+    object-fit: contain;
+    background: var(--empty);
+    /* White pages would have no edge on the white site. */
+    outline: 1px solid rgb(0 0 0 / 0.1);
+    outline-offset: -1px;
+  }
+
+  /* Before turning.ts lays them out: the cover, where it will stay. */
+  .pages > img {
+    display: block;
+    height: 100%;
+    margin-left: auto;
+    aspect-ratio: var(--ratio);
+  }
+
+  .pages > img + img {
+    display: none;
+  }
+
+  @container (min-width: 400px) {
+    .pages {
+      aspect-ratio: calc(var(--ratio) * 2);
+    }
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--gap);
+  }
+
+  site-book:not(:defined) .controls {
+    visibility: hidden;
+  }
+
+  input {
+    flex: 1 1 100px;
+    min-width: 0;
+    min-height: 44px;
+    accent-color: var(--ink);
+    cursor: pointer;
+  }
+
+  output {
+    font-variant-numeric: tabular-nums;
+  }
+
+  button {
+    min-height: 44px;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  button:hover {
+    text-decoration: underline;
+  }
+
+  .clicked {
+    outline: none;
+  }
+
+  site-book:fullscreen {
+    display: flex;
+    flex-direction: column;
+    padding: var(--gap) var(--gap) 0;
+  }
+
+  site-book:fullscreen .pages {
+    flex: 1;
+    min-height: 0;
+    aspect-ratio: auto;
+  }
+</style>
