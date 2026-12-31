@@ -20,7 +20,7 @@
     "astro": "^7.5.3",
     "groq": "^7.1.0",
     "page-flip": "^2.0.7",
-    "sharp": "^0.35.5",
+    "sharp": "^0.35.6",
     "studio": "workspace:*",
     "video": "workspace:*"
   },
@@ -29,6 +29,6 @@
     "bun-types": "^1.5.0",
     "playwright-core": "^1.66.1",
     "typescript": "^6.0.3",
-    "wrangler": "~4.176.0"
+    "wrangler": "~4.177.0"
   }
 }
